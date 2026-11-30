@@ -1,11 +1,12 @@
-/* Conde Avisa · rolagem, entradas e a calculadora dos 60 minutos */
+/* Conde Avisa · rolagem, entradas, herói da linha d'água, sanfona, lightbox e a calculadora dos 60 minutos */
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
   window.__corr = 0;
+  const $ = (id) => document.getElementById(id);
+  const html = document.documentElement;
 
   /* ---------- calculadora (mesma regra do RN08 em conde_avisa/regras.py) ---------- */
-  const $ = (id) => document.getElementById(id);
   const toMin = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + m; };
   const hhmm = (min) => {
     const d = Math.floor(min / 1440), r = ((min % 1440) + 1440) % 1440;
@@ -45,7 +46,6 @@
       : !okF ? ' A fonte já publicou tarde: nenhuma curadoria chega antes dela (Cenário 2).' : ' Fonte e canal a tempo: o aviso pode mudar a decisão.';
     $('c-explain').innerHTML = alvo + fim;
 
-    // linha do tempo
     const pts = [fonte, prazo, bol, pico == null ? inicio : pico];
     const a = Math.min(...pts) - 60, b = Math.max(...pts) + (pico == null ? 60 : 180);
     const pos = (m) => ((m - a) / (b - a)) * 100 + '%';
@@ -78,12 +78,81 @@
     lastY = y;
   }, { passive: true });
 
+  /* ---------- 3D sob demanda: o Three.js (~600 KB) só baixa quando o corredor ou o celular chegam perto ---------- */
+  const scenesUrl = new URL('js/scenes.js', document.baseURI).href;
+  let scenesLoaded = false;
+  const scenesIo = new IntersectionObserver((entries) => {
+    if (scenesLoaded || !entries.some((e) => e.isIntersecting)) return;
+    scenesLoaded = true; scenesIo.disconnect();
+    import(scenesUrl).catch(() => {});
+  }, { rootMargin: '150% 0px' });
+  ['corredor', 'phone-box'].forEach((id) => { const el = $(id); if (el) scenesIo.observe(el); });
+
+  /* ---------- sanfona do "como funciona": um painel aberto por vez ---------- */
+  const panels = [...document.querySelectorAll('.acc-panel')];
+  panels.forEach((p) => p.querySelector('.acc-head').addEventListener('click', () => {
+    panels.forEach((x) => {
+      const open = x === p;
+      x.classList.toggle('is-open', open);
+      x.querySelector('.acc-head').setAttribute('aria-expanded', String(open));
+    });
+    // o celular 3D e as posições da rolagem dependem do tamanho dos painéis
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 620);
+  }));
+
+  /* ---------- lightbox: as fotos pequenas abrem em tela cheia ---------- */
+  const lb = $('lb');
+  const shots = [...document.querySelectorAll('[data-lb]')];
+  if (lb && shots.length) {
+    const img = lb.querySelector('.lb-img'), cap = lb.querySelector('.lb-cap'), count = lb.querySelector('.lb-count');
+    let idx = 0, back = null;
+    const show = (i) => {
+      idx = (i + shots.length) % shots.length;
+      const el = shots[idx];
+      img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+      img.src = el.dataset.lb;
+      img.alt = (el.querySelector('img') && el.querySelector('img').alt) || el.getAttribute('aria-label') || '';
+      cap.textContent = el.dataset.lbCaption || '';
+      count.textContent = `${idx + 1} de ${shots.length}`;
+    };
+    const open = (i, from) => {
+      back = from; show(i);
+      if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+      if (window.__lenis) window.__lenis.stop();
+    };
+    const close = () => { if (lb.close) lb.close(); else lb.removeAttribute('open'); };
+    lb.addEventListener('close', () => { if (window.__lenis) window.__lenis.start(); if (back) back.focus(); });
+    shots.forEach((el, i) => el.addEventListener('click', () => open(i, el)));
+    lb.querySelector('.lb-prev').addEventListener('click', () => show(idx - 1));
+    lb.querySelector('.lb-next').addEventListener('click', () => show(idx + 1));
+    lb.querySelector('.lb-close').addEventListener('click', close);
+    lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+    lb.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(idx - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(idx + 1); }
+    });
+    let tx = null;
+    lb.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', (e) => {
+      if (tx === null) return;
+      const dx = e.changedTouches[0].clientX - tx; tx = null;
+      if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+    });
+  }
+
+  /* ---------- corredor: progresso da rolagem vira posição da câmera ---------- */
   const cards = [...document.querySelectorAll('.ccard')];
   const dots = [...document.querySelectorAll('.corridor-progress span')];
   const setCard = (p) => {
     const i = Math.min(cards.length - 1, Math.floor(p * cards.length));
     cards.forEach((c, k) => c.classList.toggle('is-on', k === i));
     dots.forEach((d, k) => d.classList.toggle('is-on', k <= i));
+  };
+
+  /* ---------- a abertura: o site espera a luz acender ---------- */
+  const whenOpen = (fn) => {
+    if (!html.classList.contains('abertura-on')) { fn(); return; }
+    window.addEventListener('abertura:fim', () => fn(), { once: true });
   };
 
   if (!hasGsap || reduce) {
@@ -104,56 +173,72 @@
   /* rolagem suave */
   if (window.Lenis) {
     const lenis = new Lenis({ lerp: 0.1 });
+    window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
+    if (html.classList.contains('abertura-on')) { lenis.stop(); whenOpen(() => { lenis.start(); }); }
     document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
       const t = document.querySelector(a.getAttribute('href'));
       if (t) { e.preventDefault(); lenis.scrollTo(t, { offset: -10 }); }
     }));
   }
 
-  /* hero: o ponteiro anda até as 6h; a rolagem empurra até as 7h */
-  const hand = document.querySelector('.dial .hand');
-  gsap.fromTo('.dial', { scale: 0.86, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.4, ease: 'expo.out' });
-  // o ponteiro gira até as 6h ao abrir; a rolagem leva até as 7h
-  const handTurn = { a: 0, s: 0 };
-  const setHand = () => { hand.style.transform = `rotate(${handTurn.a + handTurn.s}deg)`; };
-  gsap.to(handTurn, { a: 150, duration: 2.2, ease: 'power3.inOut', delay: 0.3, onUpdate: setHand });
-  gsap.to(handTurn, { s: 60, ease: 'none', onUpdate: setHand, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.dial', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  /* herói, o movimento-assinatura: a noite desce até a linha d'água e cada linha do título sobe de trás da sua base */
+  const hero = document.querySelector('.hero');
+  const lines = hero.querySelectorAll('.hl > span');
+  const foot = hero.querySelector('.hero-foot');
+  const fromIntro = html.classList.contains('abertura-on');
+  const seam = parseFloat(getComputedStyle(hero).getPropertyValue('--seam')) || 50;
+  gsap.set(foot, { opacity: 0, y: 20 });
+  if (fromIntro) hero.style.setProperty('--cut', '100%');
+  whenOpen(() => {
+    const tl = gsap.timeline({ onComplete: () => hero.style.removeProperty('--cut') });
+    if (fromIntro) tl.fromTo(hero, { '--cut': '100%' }, { '--cut': 100 - seam + '%', duration: 1.15, ease: 'expo.inOut' }, 0);
+    tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.95, ease: 'expo.out', stagger: 0.11 }, fromIntro ? 0.4 : 0.15);
+    tl.to(foot, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.45');
+    ScrollTrigger.refresh();
+  });
+  // ao rolar, o título sobe devagar e a base escurece um pouco: o herói sai de cena
+  gsap.to('.hero-title', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
 
   /* entradas: título, texto e figura de cada seção, escalonados */
-  document.querySelectorAll('main section, footer').forEach((sec) => {
-    const els = sec.querySelectorAll('.rv');
+  // (IntersectionObserver: funciona com qualquer jeito de rolar, inclusive pular direto para uma seção)
+  const onSeen = (el, fn, margin = '0px 0px -12% 0px') => {
+    const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: margin });
+    io.observe(el);
+  };
+  document.querySelectorAll('main section:not(.hero), footer, .chapter--asphalt').forEach((sec) => {
+    const els = sec.querySelectorAll(':scope .rv');
     if (!els.length) return;
-    gsap.to(els, {
-      opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07,
-      scrollTrigger: { trigger: sec, start: 'top 92%', once: true },
+    onSeen(sec, () => gsap.to(els, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }));
+  });
+
+  /* a foto do problema abre como uma persiana */
+  const shutter = document.querySelector('.shutter');
+  if (shutter) {
+    gsap.set(shutter, { clipPath: 'inset(100% 0% 0% 0% round 22px)' });
+    gsap.set('.shutter img', { scale: 1.12 });
+    onSeen(shutter, () => {
+      gsap.to(shutter, { clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 1.1, ease: 'power4.inOut', clearProps: 'clipPath' });
+      gsap.to('.shutter img', { scale: 1, duration: 1.4, ease: 'power3.out', clearProps: 'transform' });
     });
-  });
+  }
 
-  /* assinatura: a foto do corredor abre como uma persiana */
-  gsap.fromTo('.shutter', { clipPath: 'inset(100% 0 0 0)' }, {
-    clipPath: 'inset(0% 0 0 0)', duration: 1.1, ease: 'power4.inOut',
-    scrollTrigger: { trigger: '.shutter', start: 'top 80%', once: true },
-  });
-  gsap.fromTo('.shutter img', { scale: 1.12 }, {
-    scale: 1, duration: 1.4, ease: 'power3.out',
-    scrollTrigger: { trigger: '.shutter', start: 'top 80%', once: true },
-  });
-  gsap.to('.shutter img', { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '.shutter', start: 'top bottom', end: 'bottom top', scrub: true } });
-
-  /* corredor 3D: progresso da rolagem vira posição da câmera */
+  /* corredor 3D */
   ScrollTrigger.create({
     trigger: '#corredor', start: 'top top', end: 'bottom bottom', scrub: true,
     onUpdate: (s) => { window.__corr = s.progress; setCard(s.progress); },
   });
 
-  /* blocos que crescem, números em degrau e foto redonda */
-  gsap.from('.tile .box', { scaleY: 0.6, transformOrigin: '50% 100%', ease: 'power3.out', duration: 1.1, stagger: 0.12, scrollTrigger: { trigger: '.tiles', start: 'top 80%', once: true } });
-  gsap.from('.stat .fig', { yPercent: 18, opacity: 0, ease: 'power3.out', duration: 1, stagger: 0.12, scrollTrigger: { trigger: '.stats', start: 'top 75%', once: true } });
+  /* a parede de peças entra em onda; as fotos redondas giram de leve com a rolagem */
+  const wall = document.querySelector('.wall');
+  if (wall) {
+    gsap.set('.wall .tile', { scale: 0.92, opacity: 0 });
+    onSeen(wall, () => gsap.to('.wall .tile', { scale: 1, opacity: 1, ease: 'power3.out', duration: 0.8, stagger: 0.05, clearProps: 'transform' }));
+  }
   gsap.fromTo('.features .round img', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.features', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.fromTo('.panel .round', { rotation: -8 }, { rotation: 0, ease: 'none', scrollTrigger: { trigger: '.panel', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.from('.blocks span:not(.gap)', { scaleY: 0, transformOrigin: '50% 100%', ease: 'expo.out', duration: 1.2, stagger: 0.05, scrollTrigger: { trigger: '.footer', start: 'top 85%', once: true } });
+  gsap.fromTo('.panel .round', { rotation: -6 }, { rotation: 0, ease: 'none', scrollTrigger: { trigger: '.panel', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.set('.blocks span:not(.gap)', { scaleY: 0, transformOrigin: '50% 100%' });
+  onSeen(document.querySelector('.footer'), () => gsap.to('.blocks span:not(.gap)', { scaleY: 1, ease: 'expo.out', duration: 1.2, stagger: 0.05 }));
 })();

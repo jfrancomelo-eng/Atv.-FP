@@ -34,19 +34,28 @@ function corridor() {
   stage.querySelector('.corridor-fallback').style.display = 'none';
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(C.bg);
-  scene.fog = new THREE.Fog(C.bg, 70, 190);
+  // céu do pico da tarde (17h): azul-noite em cima, laranja no horizonte; a neblina tem a cor do horizonte
+  const sky = document.createElement('canvas'); sky.width = 4; sky.height = 256;
+  const sg = sky.getContext('2d');
+  const grad = sg.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#0f1118'); grad.addColorStop(0.55, '#1d1c22'); grad.addColorStop(0.82, '#4a3324'); grad.addColorStop(1, '#6b4426');
+  sg.fillStyle = grad; sg.fillRect(0, 0, 4, 256);
+  const skyTex = new THREE.CanvasTexture(sky); skyTex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = skyTex;
+  scene.fog = new THREE.Fog(0x2a2219, 80, 210);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 600);
 
-  scene.add(new THREE.HemisphereLight(0xf6f1e4, 0x2a2822, 1.15));
-  const sun = new THREE.DirectionalLight(0xffe6b8, 2.1);
+  scene.add(new THREE.HemisphereLight(0xf6f1e4, 0x2a2822, 0.9));
+  const sun = new THREE.DirectionalLight(0xffd29a, 2.3);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 220 });
   sun.shadow.bias = -0.0006;
   scene.add(sun, sun.target);
 
-  const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, ...extra });
+  const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, envMapIntensity: 0.35, ...extra });
   const X0 = -30, X1 = 140, LEN = X1 - X0;
 
   // avenida, faixa exclusiva, calçadas
@@ -121,18 +130,76 @@ function corridor() {
     return { g, disc, ring, sign };
   });
 
-  // ônibus nas duas mãos da faixa exclusiva
+  // postes de luz nas calçadas, com halo (sprite aditivo: brilho sem o custo de luzes de verdade)
+  const glowCv = document.createElement('canvas'); glowCv.width = glowCv.height = 64;
+  const gg = glowCv.getContext('2d');
+  const rg = gg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, 'rgba(255,226,170,1)'); rg.addColorStop(0.25, 'rgba(255,200,120,0.55)'); rg.addColorStop(1, 'rgba(255,190,110,0)');
+  gg.fillStyle = rg; gg.fillRect(0, 0, 64, 64);
+  const glowMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glowCv), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  const poleMat = std(0x6f6c64, { roughness: 0.5, metalness: 0.6 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 2.2 });
+  for (let x = X0 + 6; x < X1; x += 22) for (const side of [-1, 1]) {
+    const z = side * 12.6;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 9, 8), poleMat); pole.position.set(x, 4.5, z); pole.castShadow = true;
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 2.6), poleMat); arm.position.set(x, 8.9, z - side * 1.2);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.22, 0.5), lampMat); lamp.position.set(x, 8.75, z - side * 2.4);
+    const halo = new THREE.Sprite(glowMat); halo.scale.set(6, 6, 1); halo.position.set(x, 8.5, z - side * 2.4);
+    scene.add(pole, arm, lamp, halo);
+  }
+
+  // árvores nas calçadas, como na foto da Conde da Boa Vista
+  const trunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 3.4, 7);
+  const leafGeo = new THREE.IcosahedronGeometry(1, 1);
+  const trunkMat = std(0x3b2f24);
+  const leafMats = [0x2f4a2a, 0x3a5630, 0x284023].map((c) => std(c, { roughness: 0.85, flatShading: true }));
+  for (let x = X0 + 17; x < X1 - 4; x += 22) for (const side of [-1, 1]) {
+    if (rnd() < 0.25) continue;
+    const z = side * (14.2 + rnd() * 1.2);
+    const t = new THREE.Mesh(trunkGeo, trunkMat); t.position.set(x, 1.95, z); t.castShadow = true; scene.add(t);
+    for (let k = 0; k < 4; k++) {
+      const l = new THREE.Mesh(leafGeo, leafMats[k % 3]);
+      const r = 1.4 + rnd() * 1.1;
+      l.scale.setScalar(r); l.position.set(x + (rnd() - 0.5) * 2.2, 4.6 + rnd() * 1.6, z + (rnd() - 0.5) * 2.2);
+      l.castShadow = true; scene.add(l);
+    }
+  }
+
+  // ônibus nas duas mãos da faixa exclusiva: lataria, vidros que refletem, rodas, faróis e letreiro
   const busGeo = new RoundedBoxGeometry(11, 3.1, 2.6, 4, 0.45);
   const bandGeo = new THREE.BoxGeometry(10.2, 1.1, 2.66);
+  const wheelGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.36, 20);
+  const wheelMat = std(0x111111, { roughness: 0.7 });
+  const hubMat = std(0x9a978f, { roughness: 0.3, metalness: 0.8 });
+  const hubGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.38, 14);
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0c1215, roughness: 0.06, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4 });
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2d6, emissiveIntensity: 2.5 });
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0xff3a24, emissive: 0xff2a14, emissiveIntensity: 1.8 });
+  const signMat = new THREE.MeshStandardMaterial({ color: 0xffb02e, emissive: 0xff9a1a, emissiveIntensity: 1.6 });
   const buses = [];
   for (let i = 0; i < 9; i++) {
     const dir = i % 2 ? -1 : 1;
-    const body = new THREE.Mesh(busGeo, std(i % 3 === 0 ? 0xd9d4c7 : 0xeeeae0, { roughness: 0.45, metalness: 0.15 }));
-    const band = new THREE.Mesh(bandGeo, std(0x15181a, { roughness: 0.2, metalness: 0.4 }));
+    const body = new THREE.Mesh(busGeo, std(i % 3 === 0 ? 0x2f5fb8 : 0xeeeae0, { roughness: 0.35, metalness: 0.25, envMapIntensity: 0.9 }));
+    const band = new THREE.Mesh(bandGeo, glassMat);
     band.position.y = 0.45;
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(11.02, 0.35, 2.64), std(C.accent));
     stripe.position.y = -0.75;
     const bus = new THREE.Group(); bus.add(body, band, stripe);
+    for (const wx of [-3.6, 3.3]) for (const wz of [-1.22, 1.22]) {
+      const w = new THREE.Mesh(wheelGeo, wheelMat); w.rotation.x = Math.PI / 2; w.position.set(wx, -1.35, wz);
+      const hub = new THREE.Mesh(hubGeo, hubMat); hub.rotation.x = Math.PI / 2; hub.position.set(wx, -1.35, wz);
+      bus.add(w, hub);
+    }
+    // a frente é o lado para onde o ônibus anda
+    const fx = dir * 5.52;
+    for (const hz of [-0.9, 0.9]) {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.4), headMat); hl.position.set(fx, -0.9, hz);
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.3), tailMat); tl.position.set(-fx, -0.8, hz);
+      bus.add(hl, tl);
+    }
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 1.8), signMat); sign.position.set(fx, 1.2, 0);
+    const halo = new THREE.Sprite(glowMat); halo.scale.set(2.6, 1.6, 1); halo.position.set(fx + dir * 0.6, -0.9, 0);
+    bus.add(sign, halo);
     body.castShadow = true;
     bus.position.set(X0 + rnd() * LEN, 1.85, dir > 0 ? -1.7 : 1.7);
     bus.userData = { dir, speed: 7 + rnd() * 6 };
@@ -268,7 +335,16 @@ function phone() {
   screen.position.z = 0.195;
   const cam = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 24), new THREE.MeshStandardMaterial({ color: 0x000000 }));
   cam.rotation.x = Math.PI / 2; cam.position.set(0, 3.02, 0.205);
-  const phoneG = new THREE.Group(); phoneG.add(body, screen, cam);
+  // vidro por cima da tela (reflete o ambiente), aro de titânio e botões laterais
+  const glassTop = new THREE.Mesh(new THREE.PlaneGeometry(3.04, 6.44), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.2 }));
+  glassTop.position.z = 0.2;
+  const ringMat = new THREE.MeshPhysicalMaterial({ color: 0x8d8a84, metalness: 1, roughness: 0.32, envMapIntensity: 1.3 });
+  const ring = new THREE.Mesh(new RoundedBoxGeometry(3.36, 6.86, 0.22, 8, 0.5), ringMat);
+  const btnGeo = new RoundedBoxGeometry(0.06, 0.5, 0.12, 2, 0.03);
+  const btns = [[-1.69, 1.6], [-1.69, 0.95], [1.69, 1.25]].map(([x, y], i) => {
+    const b = new THREE.Mesh(i === 2 ? new RoundedBoxGeometry(0.06, 0.9, 0.12, 2, 0.03) : btnGeo, ringMat); b.position.set(x, y, 0); return b;
+  });
+  const phoneG = new THREE.Group(); phoneG.add(ring, body, screen, glassTop, cam, ...btns);
   scene.add(phoneG);
 
   function resize() {
@@ -278,7 +354,9 @@ function phone() {
     camera.position.z = camera.aspect < 0.7 ? 24 : 20;
     camera.updateProjectionMatrix();
   }
-  addEventListener('resize', resize); resize();
+  // o painel da sanfona muda de tamanho sem a janela mudar: observar a própria caixa
+  new ResizeObserver(() => { if (box.clientWidth && box.clientHeight) resize(); }).observe(box);
+  resize();
 
   let on = false, t0 = 0;
   const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();

@@ -1,0 +1,346 @@
+/* Abertura: o interruptor de vidro (lens-switch v1.1.0). Valores do prompt, com cada regra presa em .ls
+   para não esbarrar nas classes do site (.track, .ticks, .edge...). A lua é o boletim da véspera; o sol, o da manhã. */
+.ls {
+  /* Scale: one design px of the 1080 x 1080 stage. The stage fills the window's shorter side. */
+  --u: calc(min(100vw, 100svh) / 1080);
+  --stage: calc(1080 * var(--u));
+
+  /* Page and backdrop: a soft spot of light just above the stage's centre, running on to the window's edges */
+  --page: #060607;
+  --backdrop: radial-gradient(
+    calc(756 * var(--u)) calc(648 * var(--u)) at 50% calc(50% - 43.2 * var(--u)),
+    #161618 0%,
+    #0a0a0b 62%,
+    var(--page) 100%
+  );
+
+  /* The room with the light on: the same spot, lifted to a dim warm grey */
+  --backdrop-lit: radial-gradient(
+    calc(756 * var(--u)) calc(648 * var(--u)) at 50% calc(50% - 43.2 * var(--u)),
+    #3a3631 0%,
+    #26231f 62%,
+    #191714 100%
+  );
+
+  /* The warm halo on the stage behind the switch, sliding with the knob */
+  --halo-x: calc(190 * var(--u));
+  --halo-y: calc(340 * var(--u));
+  --halo-w: calc(700 * var(--u));
+  --halo-h: calc(400 * var(--u));
+  --halo-travel: calc(120 * var(--u));
+  --halo: radial-gradient(closest-side, rgba(255, 214, 170, 0.09), rgba(255, 214, 170, 0));
+
+  /* The rig: the switch, enlarged and tilted in 3D */
+  --perspective: calc(1400 * var(--u));
+  --rig-scale: 1.32;
+  --tilt-rest: 10deg;
+  --tilt-x: 6deg;
+  --tilt-y: 8deg;
+
+  /* Track: frosted glass */
+  --track-x: calc(260 * var(--u));
+  --track-y: calc(430 * var(--u));
+  --track-w: calc(560 * var(--u));
+  --track-h: calc(220 * var(--u));
+  --track-radius: calc(110 * var(--u));
+  --track-glass: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07),
+    rgba(255, 255, 255, 0.015) 55%,
+    rgba(255, 255, 255, 0.035)
+  );
+  --track-shade: inset 0 calc(24 * var(--u)) calc(46 * var(--u)) calc(-26 * var(--u)) rgba(0, 0, 0, 0.85);
+
+  /* The warm wash of light inside the track, up to just past the knob's centre */
+  --wash-reach: calc(40 * var(--u));
+  --wash: radial-gradient(
+    60% 70% at 78% 50%,
+    rgba(255, 222, 186, 0.16),
+    rgba(255, 222, 186, 0.04) 55%,
+    rgba(255, 222, 186, 0) 80%
+  );
+
+  /* Filament: a thin warm line up to the knob's centre, and its diffuse glow in the frost */
+  --filament-x: calc(64 * var(--u));
+  --filament-y: calc(109 * var(--u));
+  --filament-h: calc(2 * var(--u));
+  --filament-radius: var(--u);
+  --filament: linear-gradient(90deg, rgba(255, 243, 226, 0), #fff6ea 18%, #fffaf2);
+  --filament-shine: 0 0 calc(4 * var(--u)) 0 rgba(255, 246, 232, 0.95),
+    0 0 calc(14 * var(--u)) calc(2 * var(--u)) rgba(255, 214, 170, 0.55),
+    0 0 calc(34 * var(--u)) calc(6 * var(--u)) rgba(255, 190, 140, 0.22);
+  --filament-glow-y: calc(96 * var(--u));
+  --filament-glow-h: calc(28 * var(--u));
+  --filament-glow-radius: calc(14 * var(--u));
+  --filament-glow: radial-gradient(100% 50% at 70% 50%, rgba(255, 226, 190, 0.22), rgba(255, 226, 190, 0));
+
+  /* Engraved ticks: short and tall, crossing the filament's line */
+  --tick-w: calc(1.5 * var(--u));
+  --tick-radius: var(--u);
+  --tick-y: calc(100 * var(--u));
+  --tick-h: calc(20 * var(--u));
+  --tick-tall-y: calc(92 * var(--u));
+  --tick-tall-h: calc(36 * var(--u));
+  --tick-cold: rgba(255, 255, 255, 0.09);
+  --tick-warm: 255, 238, 218;
+
+  /* Knob: a solid glass sphere */
+  --knob-y: calc(442 * var(--u));
+  --knob-d: calc(196 * var(--u));
+  --knob-glass: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 36%,
+      rgba(255, 255, 255, 0.035) 50%,
+      rgba(255, 255, 255, 0) 64%
+    ),
+    radial-gradient(
+      circle at 50% 46%,
+      #0e0e10 0%,
+      #101012 52%,
+      #18181b 78%,
+      #2c2c30 93%,
+      #4a4a50 100%
+    );
+  --squash-y: 0.35;
+
+  /* Highlights on the sphere, shifting against the tilt */
+  --spec-x: calc(48 * var(--u));
+  --spec-y: calc(28 * var(--u));
+  --spec-w: calc(46 * var(--u));
+  --spec-h: calc(20 * var(--u));
+  --spec: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+  --spec-shift-x: calc(-9 * var(--u));
+  --spec-shift-y: calc(-7 * var(--u));
+  --spark-x: calc(58 * var(--u));
+  --spark-y: calc(40 * var(--u));
+  --spark-w: calc(14 * var(--u));
+  --spark-h: calc(8 * var(--u));
+  --spark: #fff;
+  --spark-opacity: 0.9;
+  --spark-shift-x: calc(-11 * var(--u));
+  --spark-shift-y: calc(-8 * var(--u));
+  --highlight-angle: -26deg;
+
+  /* What the lens shows (in the sphere's own 196-unit SVG space) */
+  --lens-tick-cold: rgba(255, 255, 255, 0.2);
+  --refraction-glow: #ffcf9e;
+  --refraction-glow-width: 12px;
+  --refraction-glow-opacity: 0.55;
+  --refraction-core: #fff7ee;
+
+  /* The glyph seen through the lens glows once the light is on */
+  --pixel-glow-blur: calc(3 * var(--u));
+  --pixel-glow: 255, 214, 170;
+  --pixel-glow-alpha: 0.85;
+
+  /* The rim light shining into the sphere from its side (warm with the light on, a cold trace with it off) */
+  --lit-reach: 50%;
+  --lit-warm: 255, 214, 170;
+  --lit-cold: 190, 205, 255;
+  --lit-wash: 0.3;
+  --lit-wash-cold: 0.07;
+  --lit-edge: calc(2 * var(--u));
+  --lit-edge-blur: calc(5 * var(--u));
+  --lit-edge-alpha: 0.6;
+
+  /* The rim light round the sphere (SVG, in the sphere's 196-unit space) */
+  --rim-glow-width: 9px;
+  --rim-core-width: 2px;
+  --rim-warm-glow: #ffb877;
+  --rim-warm-core: #fff6ea;
+  --rim-cold-glow: #7d8cff;
+  --rim-cold-core: #dfe4ff;
+  --rim-cold-alpha: 0.45;
+
+  /* Keyboard focus: a ring around the track */
+  --focus: rgba(255, 255, 255, 0.55);
+  --focus-width: calc(2 * var(--u));
+  --focus-offset: calc(10 * var(--u));
+}
+
+/* A abertura cobre o site até a luz acender */
+.ls { position: fixed; inset: 0; z-index: 100; }
+html.sem-abertura .ls { display: none; }
+html.abertura-on, html.abertura-on body { overflow: hidden; }
+
+/* Base */
+.ls *, .ls *::before, .ls *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* Page, stage, halo and rig */
+.ls .page {
+  /* Written every frame by the script; these are the switch at rest, off. */
+  --fl: 0; --pos: 0; --kx: 272; --kc: 110; --sq: 0; --ix: 0; --iy: 0; --ra: 90; --gx: 0; --gy: 1;
+  position: fixed; inset: 0; overflow: hidden; background: var(--backdrop); touch-action: none; cursor: pointer;
+}
+.ls .stage {
+  position: absolute; left: calc(50% - var(--stage) / 2); top: calc(50% - var(--stage) / 2);
+  width: var(--stage); height: var(--stage); overflow: hidden;
+  /* the same backdrop again, so the halo blends onto it exactly as on the page */
+  background: var(--backdrop); perspective: var(--perspective); outline: none;
+}
+/* The room lifts to a dim warm grey with the light, flicker and all; on the page and again on the stage, like the backdrop */
+.ls .page::before, .ls .stage::before { content: ""; position: absolute; inset: 0; background: var(--backdrop-lit); opacity: var(--fl); pointer-events: none; }
+.ls .stage:focus-visible { --focus-style: solid; }
+.ls .halo {
+  position: absolute; left: var(--halo-x); top: var(--halo-y); width: var(--halo-w); height: var(--halo-h);
+  border-radius: 50%; background: var(--halo); opacity: var(--fl);
+  transform: translateX(calc((var(--pos) - 0.5) * var(--halo-travel)));
+}
+.ls .rig {
+  position: absolute; left: 0; top: 0; width: var(--stage); height: var(--stage);
+  transform-style: preserve-3d; transform-origin: 50% 50%;
+  transform: scale(var(--rig-scale)) rotateX(calc(var(--tilt-rest) - var(--iy) * var(--tilt-x))) rotateY(calc(var(--ix) * var(--tilt-y)));
+}
+
+/* Track */
+.ls .track {
+  --filament-w: max(0px, var(--kc) * var(--u) - var(--filament-x));
+  position: absolute; left: var(--track-x); top: var(--track-y); width: var(--track-w); height: var(--track-h);
+  border-radius: var(--track-radius); overflow: hidden; background: var(--track-glass);
+  outline: var(--focus-width) var(--focus-style, none) var(--focus); outline-offset: var(--focus-offset);
+}
+.ls .wash {
+  position: absolute; left: 0; top: 0; width: calc(var(--kc) * var(--u) + var(--wash-reach)); height: var(--track-h);
+  background: var(--wash); opacity: var(--fl);
+}
+.ls .tick {
+  position: absolute; left: calc(var(--x) * var(--u)); top: var(--tick-y); width: var(--tick-w); height: var(--tick-h);
+  border-radius: var(--tick-radius); background: var(--tick-cold);
+}
+.ls .tick[data-tall] { top: var(--tick-tall-y); height: var(--tick-tall-h); }
+/* --a is written per tick while it's lit */
+.ls .tick[data-lit] { background: rgba(var(--tick-warm), var(--a)); }
+/* The glyph's pixels, engraved; the script draws them */
+.ls .track-pixels { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ls .filament-glow {
+  position: absolute; left: var(--filament-x); top: var(--filament-glow-y); width: var(--filament-w); height: var(--filament-glow-h);
+  border-radius: var(--filament-glow-radius); background: var(--filament-glow); opacity: var(--fl);
+}
+.ls .filament {
+  position: absolute; left: var(--filament-x); top: var(--filament-y); width: var(--filament-w); height: var(--filament-h);
+  border-radius: var(--filament-radius); background: var(--filament); box-shadow: var(--filament-shine); opacity: var(--fl);
+}
+/* The glass edge: its top rim warms up and every edge brightens with the light */
+.ls .trim {
+  position: absolute; inset: 0; border-radius: var(--track-radius); pointer-events: none;
+  box-shadow:
+    inset 0 calc(1.5 * var(--u)) 0 rgba(255, calc(255 - 30 * var(--fl)), calc(255 - 60 * var(--fl)), calc(0.26 + 0.22 * var(--fl))),
+    inset 0 calc(-1 * var(--u)) 0 rgba(255, 255, 255, calc(0.07 + 0.12 * var(--fl))),
+    inset 0 0 0 var(--u) rgba(255, 255, 255, calc(0.07 + 0.05 * var(--fl))),
+    var(--track-shade);
+}
+
+/* Knob */
+.ls .knob {
+  position: absolute; left: calc(var(--kx) * var(--u)); top: var(--knob-y); width: var(--knob-d); height: var(--knob-d);
+  border-radius: 50%; overflow: hidden; background: var(--knob-glass);
+  transform: scale(calc(1 + var(--sq)), calc(1 - var(--sq) * var(--squash-y)));
+}
+/* Faint light trapped in the glass */
+.ls .inner {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 60% 52%, rgba(255, 240, 222, calc(0.1 * var(--fl))), rgba(255, 240, 222, 0) 60%);
+}
+/* The glyph seen through the lens; it glows once the light is on */
+.ls .lens-pixels {
+  position: absolute; left: 0; top: 0; width: var(--knob-d); height: var(--knob-d);
+  filter: drop-shadow(0 0 var(--pixel-glow-blur) rgba(var(--pixel-glow), calc(var(--pixel-glow-alpha) * var(--fl))));
+}
+/* The light focused into a thin caustic crescent on the sphere's lower rim; it drifts against the tilt */
+.ls .caustic {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(
+    22% 6% at calc(66% - var(--ix) * 4%) calc(88% - var(--iy) * 2%),
+    rgba(255, 246, 232, calc(0.42 * var(--fl))),
+    rgba(255, 214, 170, calc(0.1 * var(--fl))) 55%,
+    rgba(255, 214, 170, 0) 100%
+  );
+}
+/* The rim light shining into the glass from its side: a wash, and a bright line along that edge */
+.ls .lit {
+  --at: calc(50% + var(--gx) * var(--lit-reach)) calc(50% + var(--gy) * var(--lit-reach));
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(70% 60% at var(--at), rgba(var(--lit-warm), calc(var(--lit-wash) * var(--fl))), transparent 72%),
+    radial-gradient(70% 60% at var(--at), rgba(var(--lit-cold), calc(var(--lit-wash-cold) * (1 - var(--fl)))), transparent 72%);
+  box-shadow: inset calc(var(--gx) * -1 * var(--lit-edge)) calc(var(--gy) * -1 * var(--lit-edge)) var(--lit-edge-blur)
+    rgba(var(--lit-warm), calc(var(--lit-edge-alpha) * var(--fl)));
+}
+/* The sphere's rim: cool on the left, warming on the right with the light, shaded at the bottom */
+.ls .edge {
+  position: absolute; inset: 0; border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 var(--u) rgba(255, 255, 255, calc(0.2 + 0.1 * var(--fl))),
+    inset calc(1.5 * var(--u)) 0 0 rgba(150, 190, 255, 0.18),
+    inset calc(-1.5 * var(--u)) 0 0 rgba(255, 190, 140, calc(0.18 + 0.3 * var(--fl))),
+    inset calc(-10 * var(--u)) calc(-8 * var(--u)) calc(18 * var(--u)) calc(-10 * var(--u)) rgba(255, 236, 214, calc(0.55 * var(--fl))),
+    inset 0 calc(-12 * var(--u)) calc(28 * var(--u)) rgba(0, 0, 0, 0.28);
+}
+.ls .spec {
+  position: absolute; left: var(--spec-x); top: var(--spec-y); width: var(--spec-w); height: var(--spec-h);
+  border-radius: 50%; background: var(--spec);
+  transform: translate(calc(var(--ix) * var(--spec-shift-x)), calc(var(--iy) * var(--spec-shift-y))) rotate(var(--highlight-angle));
+}
+.ls .spark {
+  position: absolute; left: var(--spark-x); top: var(--spark-y); width: var(--spark-w); height: var(--spark-h);
+  border-radius: 50%; background: var(--spark); opacity: var(--spark-opacity);
+  transform: translate(calc(var(--ix) * var(--spark-shift-x)), calc(var(--iy) * var(--spark-shift-y))) rotate(var(--highlight-angle));
+}
+
+/* Lens */
+.ls .lens { position: absolute; left: 0; top: 0; width: var(--knob-d); height: var(--knob-d); overflow: visible; }
+.ls .lens-tick { fill: var(--lens-tick-cold); }
+.ls .lens-tick[data-lit] { fill: rgba(var(--tick-warm), var(--a)); }
+.ls .refraction { opacity: var(--fl); }
+.ls .glow { fill: none; stroke: var(--refraction-glow); stroke-width: var(--refraction-glow-width); stroke-linecap: round; opacity: var(--refraction-glow-opacity); }
+/* its stroke-width (2 x the lens power) is written every frame */
+.ls .core { fill: none; stroke: var(--refraction-core); stroke-linecap: round; }
+
+/* Rim light: sits on the knob's box and stretches with it; the arc is turned round the sphere by --ra */
+.ls .rim {
+  position: absolute; left: calc(var(--kx) * var(--u)); top: var(--knob-y); width: var(--knob-d); height: var(--knob-d);
+  pointer-events: none; transform: scale(calc(1 + var(--sq)), calc(1 - var(--sq) * var(--squash-y)));
+}
+.ls .arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; rotate: calc(var(--ra) * 1deg); }
+.ls .cold { opacity: calc((1 - var(--fl)) * var(--rim-cold-alpha)); }
+.ls .warm { opacity: var(--fl); }
+.ls .rim-glow, .ls .rim-core { fill: none; stroke-linecap: round; }
+/* stroke widths are in the sphere's 196-unit space */
+.ls .rim-glow { stroke-width: var(--rim-glow-width); }
+.ls .rim-core { stroke-width: var(--rim-core-width); }
+.ls .cold .rim-glow { stroke: var(--rim-cold-glow); }
+.ls .cold .rim-core { stroke: var(--rim-cold-core); }
+.ls .warm .rim-glow { stroke: var(--rim-warm-glow); }
+.ls .warm .rim-core { stroke: var(--rim-warm-core); }
+
+/* ---------- O que é do Conde Avisa por cima da cena: marca, dica e "pular" ---------- */
+.ls-ui {
+  position: fixed; inset: 0; pointer-events: none; color: #ecebe7;
+  font-family: "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  display: grid; grid-template-rows: auto 1fr auto; padding: 22px clamp(16px, 4vw, 56px) clamp(22px, 5vh, 44px);
+}
+.ls-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ls-mark { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; font-size: 1.25rem; letter-spacing: -0.03em; }
+.ls-mark i { width: 22px; height: 22px; border-radius: 6px; background: #ffc629; box-shadow: inset 0 11px 0 #eef1f8; display: block; }
+.ls-meta { font-size: 0.875rem; color: #8e8a80; text-align: right; }
+.ls-bottom { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.ls-title {
+  font-weight: 500; letter-spacing: -0.045em; line-height: 1;
+  font-size: clamp(1.6rem, 1rem + 2.4vw, 3rem); text-wrap: balance;
+  transition: color 0.5s;
+}
+.ls-hint { font-size: 0.9375rem; color: #a39f95; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.ls-hint kbd {
+  font: 500 0.8125rem "Hanken Grotesk", system-ui, sans-serif; padding: 3px 8px; border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); color: #ecebe7;
+}
+.ls-skip {
+  pointer-events: auto; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.04);
+  color: #ecebe7; font: 500 0.875rem "Hanken Grotesk", system-ui, sans-serif; padding: 10px 16px; border-radius: 999px;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.ls-skip:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.4); }
+.ls-skip:focus-visible { outline: 2px solid #ffc629; outline-offset: 3px; }
+.ls[data-on="true"] .ls-title { color: #ffe3a8; }
+.ls-orb { position: fixed; left: 0; top: 0; border-radius: 50%; z-index: 101; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+@media (max-width: 600px) { .ls-meta { display: none; } }
