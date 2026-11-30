@@ -1,7 +1,8 @@
 # Conde Avisa — Documentação da entrega 1 da AV2
 
 > 🌐 **Site do projeto:** **[jfrancomelo-eng.github.io/Atv.-FP](https://jfrancomelo-eng.github.io/Atv.-FP/)**  
-> 📄 **Documento da entrega:** [docs/AV2_Entrega_1_Conde_Avisa.docx](docs/AV2_Entrega_1_Conde_Avisa.docx)
+> 📄 **Documento da entrega:** [docs/AV2_Entrega_1_Conde_Avisa.docx](docs/AV2_Entrega_1_Conde_Avisa.docx)  
+> 🧭 **Documento de requisitos e rastreabilidade (requisito → programa → site → teste):** **[REQUISITOS.md](REQUISITOS.md)** · [versão .docx](docs/Requisitos_Conde_Avisa.docx)
 
 ## Sobre o site
 
@@ -97,7 +98,7 @@ Condições de qualidade e uso, com uma forma de conferir.
 | RNF04 | Datas e horas usam sempre o formato DD/MM/AAAA HH:MM. | Conferir as perguntas do menu, o CSV e o boletim. |
 | RNF05 | Uma entrada inválida não altera a planilha, e a mensagem diz o campo e o formato esperado. | Digitar uma data errada e conferir que o CSV não mudou. |
 | RNF06 | O boletim é texto puro, pronto para colar no WhatsApp. | Copiar o boletim e colar numa conversa de teste. |
-| RNF07 | Os critérios de aceitação podem ser conferidos de forma automática. | Rodar `python -m unittest -v` na pasta do projeto. |
+| RNF07 | Os critérios de aceitação podem ser conferidos de forma automática. | Rodar `python -m unittest -v` (programa) e `node --test tests/test_site_regras.mjs` (site) na pasta do projeto. |
 
 ## 5. Regras de negócio e dados
 
@@ -206,9 +207,12 @@ Atv.-FP/
 │   ├── regras.py            # RN01-RN06, RN08, RN09: validação, checagem, antecedência
 │   ├── boletim.py           # RN07 e RN10: boletim e relatório
 │   └── dados.py             # RF09 / RN11: leitura e gravação do CSV
-├── tests/test_conde_avisa.py  # CA01-CA14
+├── tests/test_conde_avisa.py  # CA01-CA14 no programa
+├── tests/test_site_regras.mjs # CA01-CA17 e CA24 no site (e site igual ao Python)
 ├── dados/exemplo.csv        # 3 avisos FICTÍCIOS para demonstração
-└── docs/                    # documento .docx
+├── REQUISITOS.md            # requisitos e rastreabilidade: programa, site e testes
+└── docs/                    # site (GitHub Pages) e documentos .docx
+    └── js/regras.js         # as regras do Python portadas para o site
 ```
 
 ### Como executar
@@ -223,6 +227,10 @@ python main.py dados/exemplo.csv
 
 ```bash
 python -m unittest -v
+```
+
+```bash
+node --test tests/test_site_regras.mjs
 ```
 
 ## 9. Backlog e responsabilidades

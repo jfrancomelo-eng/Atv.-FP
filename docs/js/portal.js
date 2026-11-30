@@ -161,25 +161,13 @@
     return { h: g('hour') % 24, m: g('minute'), s: g('second') };
   }
   const p2 = (n) => String(n).padStart(2, '0');
+  // os valores vêm de CondeRegras.painel (js/regras.js), que os testes automáticos conferem
   function boardValues() {
     const { h, m, s } = recife();
-    const now = h * 60 + m;
-    const slots = [390, 990]; // 6h30 e 16h30
-    const next = slots.find((x) => x > now);
-    const prox = next == null ? 'AMANHÃ 06H30' : `HOJE ${p2(Math.floor(next / 60))}H${p2(next % 60)}`;
-    const ate = (next == null ? 1440 + 390 : next) - now;
-    const faltam = ate >= 60 ? `${Math.floor(ate / 60)}H ${p2(ate % 60)}MIN` : `${ate} MIN`;
-    const agora = h >= 7 && h < 9 ? 'PICO DA MANHÃ' : h >= 17 && h < 19 ? 'PICO DA TARDE' : 'FORA DO PICO';
-    const prazos = [360, 960]; // 60 min antes dos picos das 7h e 17h
-    const pz = prazos.find((x) => x > now);
-    const prazo = pz == null ? 'AMANHÃ 06H00' : `HOJE ${p2(Math.floor(pz / 60))}H00`;
-    const nota = next === 390 || next == null
-      ? 'O boletim das 6h30 sai 30 minutos depois do prazo útil das 6h00: quem pega o ônibus no pico das 7h já saiu de casa. É o achado da seção 11, e o motivo de testar o boletim das 20h da véspera na fase 2.'
-      : 'O boletim das 16h30 sai 30 minutos depois do prazo útil das 16h00, o que vale para o pico das 17h. A calculadora da regra dos 60 minutos mostra a conta.';
-    return { clock: `${p2(h)}:${p2(m)}:${p2(s)}`, prox, faltam, agora, prazo, nota };
+    return { clock: `${p2(h)}:${p2(m)}:${p2(s)}`, ...window.CondeRegras.painel(h, m) };
   }
   function startBoard() {
-    if (!window.CA || !window.CA.SplitFlap) return;
+    if (!window.CA || !window.CA.SplitFlap || !window.CondeRegras) return;
     section.querySelectorAll('[data-flap]').forEach((el) => { flaps[el.dataset.flap] = new window.CA.SplitFlap(el, { pad: 13 }); });
     const clock = document.getElementById('agora-relogio');
     const nota = document.getElementById('agora-nota');

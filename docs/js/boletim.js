@@ -1,171 +1,17 @@
-/* Conde Avisa · o gerador de boletim no navegador.
-   Porta fiel de conde_avisa/regras.py e conde_avisa/boletim.py: mesmas listas, mesmas regras (RN01 a RN10)
-   e as mesmas mensagens de erro. A planilha usa as colunas do programa (avisos.csv), então abre nele. */
+/* Conde Avisa · o gerador de boletim no navegador (RF01 a RF09 no site).
+   A tela: formulário, lista de avisos, prévia no celular, copiar, WhatsApp, publicar e planilha.
+   As regras (RN01 a RN11) e as mensagens de erro são as do Python, em js/regras.js. */
 (function () {
   const form = document.getElementById('gen-form');
   if (!form) return;
   const $ = (id) => document.getElementById(id);
 
-  // ---------- regras.py ----------
-  const FONTES = {
-    'Grande Recife': 'Grande Recife Consórcio de Transporte',
-    CTTU: 'CTTU, trânsito do Recife',
-    CBTU: 'CBTU, metrô do Recife',
-    APAC: 'APAC, alertas de chuva',
-  };
-  const TIPOS = ['obra', 'desvio', 'interdição', 'parada desativada', 'mudança de linha', 'chuva forte'];
-  const PARADAS = ['Todo o trecho', 'Derby', 'Rua Dom Bosco', 'Rua do Hospício', 'Rua Gervásio Pires', 'Shopping Boa Vista', 'Rua Sete de Setembro', 'Ponte Duarte Coelho'];
-  const LIMITE_OQUE = 100;
-  const PICOS = [7, 17];
-  const ANTECEDENCIA_MIN = 60;
-  const HORA_VESPERA = 20;
-  const CAMPOS = ['id', 'tipo', 'fonte', 'oque', 'linhas', 'onde', 'inicio', 'fim', 'link', 'hora_fonte', 'autor', 'checador', 'hora_canal'];
-
-  class ErroAviso extends Error {}
-  const pad = (n) => String(n).padStart(2, '0');
-  const fmt = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  const horaExtenso = (d) => `${pad(d.getHours())}h${pad(d.getMinutes())}`;
-
-  function lerData(texto, campo) {
-    const m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{1,2})\s*$/.exec(texto || '');
-    const d = m && new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]);
-    if (!d || d.getDate() !== +m[1] || d.getMonth() !== +m[2] - 1 || +m[4] > 23 || +m[5] > 59) {
-      throw new ErroAviso(`${campo}: use o formato DD/MM/AAAA HH:MM (ex.: 25/11/2026 07:30).`);
-    }
-    return d;
-  }
-  function escolher(valor, opcoes, campo) {
-    const v = String(valor || '').trim().toLowerCase();
-    const achou = opcoes.find((o) => o.toLowerCase() === v);
-    if (achou) return achou;
-    throw new ErroAviso(`${campo}: valor não aceito. Opções: ${opcoes.join(', ')}.`);
-  }
-  function novoAviso(dados) {
-    const a = {};
-    CAMPOS.forEach((c) => { a[c] = String(dados[c] ?? '').trim(); });
-    a.tipo = escolher(a.tipo, TIPOS, 'Tipo');
-    a.fonte = escolher(a.fonte, Object.keys(FONTES), 'Fonte');
-    a.onde = escolher(a.onde, PARADAS, 'Onde (parada do trecho)');
-    for (const [campo, nome] of [['oque', 'O quê'], ['link', 'Link da fonte'], ['autor', 'Autor']]) {
-      if (!a[campo]) throw new ErroAviso(`${nome}: campo obrigatório.`);
-    }
-    if ([...a.oque].length > LIMITE_OQUE) throw new ErroAviso(`O quê: use no máximo ${LIMITE_OQUE} caracteres.`);
-    if (!a.linhas) {
-      if (a.tipo !== 'chuva forte') throw new ErroAviso('Linhas: informe as linhas afetadas (ex.: 040, 043).');
-      a.linhas = 'todas';
-    }
-    const inicio = lerData(a.inicio, 'Início do evento');
-    const fim = lerData(a.fim, 'Até quando');
-    lerData(a.hora_fonte, 'Horário na fonte');
-    if (fim < inicio) throw new ErroAviso('Até quando: deve ser igual ou depois do início do evento.');
-    a.checador = '';
-    a.hora_canal = '';
-    return a;
-  }
-  function checar(a, checador) {
-    checador = String(checador || '').trim();
-    if (!checador) throw new ErroAviso('Checador: informe quem conferiu o aviso.');
-    if (checador.toLowerCase() === a.autor.toLowerCase()) throw new ErroAviso('Checador: a checagem deve ser feita por outra pessoa, não pelo autor.');
-    a.checador = checador;
-  }
-  const vigente = (a, momento) => lerData(a.fim, 'Até quando') >= momento;
-  function picoAtingido(inicio) {
-    const base = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate());
-    if (inicio.getHours() < 9) return new Date(+base + PICOS[0] * 36e5);
-    if (inicio.getHours() < 19) return new Date(+base + PICOS[1] * 36e5);
-    return new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1, PICOS[0]);
-  }
-  function prazoUtil(a) {
-    const inicio = lerData(a.inicio, 'Início do evento');
-    if (a.tipo === 'obra') return new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() - 1, HORA_VESPERA, 0);
-    return new Date(+picoAtingido(inicio) - ANTECEDENCIA_MIN * 6e4);
-  }
-  function antecedenciaUtil(a, campo = 'hora_fonte') {
-    if (!a[campo]) return null;
-    return lerData(a[campo], campo) <= prazoUtil(a);
-  }
-  function atrasoMinutos(a) {
-    if (!a.hora_canal) return null;
-    return Math.floor((lerData(a.hora_canal, 'Horário no canal') - lerData(a.hora_fonte, 'Horário na fonte')) / 6e4);
-  }
-
-  // ---------- boletim.py ----------
-  const RODAPE = 'Projeto acadêmico da CESAR School, não oficial. Confira sempre a fonte.';
-  const SEM_MUDANCAS = 'Sem mudanças hoje no trecho Derby - Ponte Duarte Coelho.';
-  const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
-  function montarBoletim(avisos, momento) {
-    const incluidos = avisos.filter((a) => a.checador && vigente(a, momento) && lerData(a.hora_fonte, 'Horário na fonte') <= momento);
-    const d = momento;
-    const linhas = [`Conde Avisa. Boletim de ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} às ${horaExtenso(d)}.`, ''];
-    if (!incluidos.length) linhas.push(SEM_MUDANCAS, '');
-    incluidos.forEach((a, i) => {
-      const fim = lerData(a.fim, 'Até quando');
-      linhas.push(
-        `Aviso ${i + 1} de ${incluidos.length}: ${capitalize(a.tipo)}`,
-        `O quê: ${a.oque}`,
-        `Linhas: ${a.linhas}`,
-        `Onde: ${a.onde}`,
-        `Até quando: ${pad(fim.getDate())}/${pad(fim.getMonth() + 1)}/${fim.getFullYear()} às ${horaExtenso(fim)}`,
-        `Fonte: ${FONTES[a.fonte]}. ${a.link}`,
-        ''
-      );
-    });
-    linhas.push(RODAPE);
-    return [linhas.join('\n'), incluidos];
-  }
-  function publicar(incluidos, momento) {
-    let n = 0;
-    incluidos.forEach((a) => { if (!a.hora_canal) { a.hora_canal = fmt(momento); n++; } });
-    return n;
-  }
-  const percentual = (parte, total) => (total ? Math.round((100 * parte) / total) : 0);
-  function relatorio(avisos) {
-    const total = avisos.length;
-    const uteis = avisos.filter((a) => antecedenciaUtil(a)).length;
-    const pct = percentual(uteis, total);
-    let leitura;
-    if (total < 10) leitura = 'Inconclusivo: menos de 10 eventos registrados.';
-    else if (pct >= 60) leitura = 'Fonte publica a tempo (60% ou mais).';
-    else if (pct < 40) leitura = 'Sinal do Cenário 2: o dado público nasce tarde (menos de 40%).';
-    else leitura = 'Entre 40% e 60%: decisão escrita do squad.';
-    const linhas = [`Eventos registrados: ${total}`, `Com antecedência útil na fonte: ${uteis} (${pct}%)`, `Leitura: ${leitura}`];
-    const pubs = avisos.filter((a) => a.hora_canal);
-    if (pubs.length) {
-      const uc = pubs.filter((a) => antecedenciaUtil(a, 'hora_canal')).length;
-      const media = Math.round(pubs.reduce((s, a) => s + atrasoMinutos(a), 0) / pubs.length);
-      linhas.push(`Publicados no canal: ${pubs.length}`, `Com antecedência útil no canal: ${uc} (${percentual(uc, pubs.length)}%)`, `Atraso médio fonte -> canal: ${media} min`);
-    }
-    linhas.push('Por tipo de aviso (útil na fonte / total):');
-    [...new Set(avisos.map((a) => a.tipo))].sort().forEach((t) => {
-      const doTipo = avisos.filter((a) => a.tipo === t);
-      linhas.push(`  ${t}: ${doTipo.filter((a) => antecedenciaUtil(a)).length} / ${doTipo.length}`);
-    });
-    return linhas.join('\n');
-  }
-
-  // ---------- planilha (dados.py): CSV com as colunas do programa ----------
-  const csvCell = (v) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  const toCSV = (avisos) => [CAMPOS.join(','), ...avisos.map((a) => CAMPOS.map((c) => csvCell(a[c] || '')).join(','))].join('\r\n') + '\r\n';
-  function parseCSV(text) {
-    const rows = []; let row = [], cell = '', q = false;
-    text = text.replace(/^﻿/, '');
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (q) {
-        if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-        else if (ch === '"') q = false;
-        else cell += ch;
-      } else if (ch === '"') q = true;
-      else if (ch === ',') { row.push(cell); cell = ''; }
-      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
-      else cell += ch;
-    }
-    if (cell || row.length) { row.push(cell); rows.push(row); }
-    const head = rows.shift() || [];
-    return rows.filter((r) => r.some((c) => c.trim())).map((r) => {
-      const o = {}; CAMPOS.forEach((c) => { const k = head.indexOf(c); o[c] = k >= 0 ? r[k] || '' : ''; }); return o;
-    });
-  }
+  // As regras vêm de js/regras.js (a mesma porta do Python que os testes automáticos conferem).
+  const R = window.CondeRegras;
+  if (!R) return;
+  const { FONTES, TIPOS, PARADAS, LIMITE_OQUE, ErroAviso, pad, fmt, horaExtenso, capitalize,
+    novoAviso, checar, vigente, lerData, prazoUtil, antecedenciaUtil, atrasoMinutos,
+    montarBoletim, publicar, relatorio, toCSV, parseCSV } = R;
 
   // ---------- estado ----------
   const KEY = 'conde-avisa:avisos';
@@ -336,10 +182,13 @@
   $('g-import').addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
-    const novos = parseCSV(await f.text());
-    avisos = novos.map((o, i) => ({ ...o, id: o.id || String(i + 1) }));
+    const { aceitos, recusados } = R.importar(parseCSV(await f.text()));
+    avisos = aceitos;
     guardar(); render(true);
-    status(`${novos.length} aviso${novos.length === 1 ? '' : 's'} importado${novos.length === 1 ? '' : 's'} de ${esc(f.name)}.`);
+    const n = aceitos.length;
+    let msg = `${n} aviso${n === 1 ? '' : 's'} importado${n === 1 ? '' : 's'} de ${esc(f.name)}.`;
+    if (recusados.length) msg += ` ${recusados.length} linha${recusados.length === 1 ? '' : 's'} recusada${recusados.length === 1 ? '' : 's'}: linha ${recusados[0].linha}, ${esc(recusados[0].erro)}`;
+    status(msg);
     e.target.value = '';
   });
 
