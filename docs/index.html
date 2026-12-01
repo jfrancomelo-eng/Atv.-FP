@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conde Avisa · avisos de ônibus antes de sair de casa</title>
-<meta name="description" content="Conde Avisa: canal único de avisos de ônibus da Av. Conde da Boa Vista, no Recife, e a ferramenta em Python do plantonista. Projeto AdmTech, Lente 7, entrega 1 da AV2.">
+<meta name="description" content="Avisos de obra, desvio e chuva dos ônibus da Av. Conde da Boa Vista, no Recife, uma hora antes do pico. Grátis, sem app e sem cadastro.">
 <meta property="og:title" content="Conde Avisa">
-<meta property="og:description" content="Canal único de avisos de ônibus da Av. Conde da Boa Vista, no Recife. Projeto AdmTech, Lente 7.">
+<meta property="og:description" content="Avisos de ônibus da Av. Conde da Boa Vista, no Recife, uma hora antes do pico.">
 <meta property="og:image" content="assets/corredor-exclusivo-de-onibus-na-avenida-conde.jpg">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='16' fill='%230b1020'/%3E%3Crect y='16' width='32' height='16' fill='%23ffc629'/%3E%3C/svg%3E">
@@ -84,7 +84,7 @@
   <div class="ls-ui">
     <div class="ls-top">
       <span class="ls-mark"><i></i>Conde Avisa</span>
-      <span class="ls-meta">AdmTech · Lente 7 · CESAR School<br>Av. Conde da Boa Vista, Recife</span>
+      <span class="ls-meta">Av. Conde da Boa Vista<br>Recife</span>
     </div>
     <div></div>
     <div class="ls-bottom">
@@ -100,12 +100,11 @@
 <header class="nav" id="nav">
   <a class="wordmark" href="#topo" aria-label="Conde Avisa, início"><span class="wm-mark" aria-hidden="true"></span>Conde Avisa</a>
   <ul>
-    <li class="nav-links"><a href="#problema">O problema</a></li>
     <li class="nav-links"><a href="#painel">Painel ao vivo</a></li>
-    <li class="nav-links"><a href="#gerador">Gerador</a></li>
-    <li class="nav-links"><a href="#regras">Regras</a></li>
-    <li class="nav-links"><a href="#equipe">Equipe</a></li>
-    <li><a class="btn btn--small magnet" href="https://github.com/jfrancomelo-eng/Atv.-FP">Repositório</a></li>
+    <li class="nav-links"><a href="#como-funciona">Como funciona</a></li>
+    <li class="nav-links"><a href="#perguntas">Perguntas</a></li>
+    <li class="nav-links"><a href="#gerador">Para plantonistas</a></li>
+    <li><a class="btn btn--small magnet" href="#regra">Vai dar tempo?</a></li>
   </ul>
 </header>
 
@@ -122,8 +121,9 @@
   <div class="hero-foot">
     <p class="hero-lead">Um canal de WhatsApp só com os avisos de obra, desvio e chuva da Av. Conde da Boa Vista, no Recife, uma hora antes do pico.</p>
     <div class="hero-actions">
-      <a class="btn btn--ink magnet" href="#gerador">Montar um boletim</a>
-      <a class="more" href="#painel">Ver o painel ao vivo</a>
+      <a class="btn btn--ink magnet" data-canal hidden href="#">Entrar no canal do WhatsApp</a>
+      <a class="btn btn--ink magnet" data-sem-canal href="#painel">Ver o painel ao vivo</a>
+      <a class="more" href="#regra">Vai dar tempo?</a>
     </div>
   </div>
 </section>
@@ -171,7 +171,7 @@
         </div>
         <div class="agora-foot">
           <p class="agora-note" id="agora-nota"></p>
-          <div class="agora-actions"><a class="btn btn--ink magnet" href="#gerador">Montar um boletim</a><a class="more" href="#regra">Testar a regra dos 60 minutos</a></div>
+          <div class="agora-actions"><a class="btn btn--ink magnet" href="#regra">Vai dar tempo?</a><a class="more" href="#perguntas">Perguntas frequentes</a></div>
         </div>
       </div>
     </div>
@@ -219,22 +219,22 @@
       <article class="ccard is-on" data-stop="0">
         <p class="where"><span class="dot"></span>Derby</p>
         <p>49 linhas de ônibus e 4 de BRT dividem o mesmo eixo. O passageiro decide no ponto qual delas serve.</p>
-        <p class="src">Prefeitura do Recife, 2018 (Artefato I, N7)</p>
+        <p class="src">Prefeitura do Recife, 2018</p>
       </article>
       <article class="ccard" data-stop="2">
         <p class="where"><span class="dot"></span>Rua do Hospício</p>
         <p>Em 2024, a obra foi da Emlurb, o desvio da CTTU e o aviso do Grande Recife: 184 cartazes em 21 paradas.</p>
-        <p class="src">Interdição de 22/04 a 16/07/2024 (Artefato I, N1, N6, N9)</p>
+        <p class="src">Interdição de 22/04 a 16/07/2024</p>
       </article>
       <article class="ccard" data-stop="4">
         <p class="where"><span class="dot"></span>Shopping Boa Vista</p>
         <p>Sem um lugar só para olhar, a mudança é descoberta no ponto, quando a pessoa já saiu de casa.</p>
-        <p class="src">Entrevistas de 14 e 18/09/2026 (Artefato I, Pilar 2)</p>
+        <p class="src">Conversas com passageiros, setembro de 2026</p>
       </article>
       <article class="ccard" data-stop="7">
         <p class="where"><span class="dot"></span>Ponte Duarte Coelho</p>
-        <p>A aposta: um canal que republica os avisos oficiais, com a fonte citada, antes de a pessoa sair.</p>
-        <p class="src">Tensão T4: centralização da informação × fragmentação institucional</p>
+        <p>O Conde Avisa junta tudo num canal só, com a fonte citada, antes de você sair de casa.</p>
+        <p class="src">Todo aviso cita a fonte e o link oficial</p>
       </article>
     </div>
     <div class="corridor-progress" aria-hidden="true"><span class="is-on"></span><span></span><span></span><span></span></div>
@@ -267,33 +267,33 @@
 <section class="section chapter chapter--night how" id="como-funciona" aria-labelledby="h-como">
   <div class="wrap how-intro">
     <h2 id="h-como" class="rv">Um plantão, três passos.</h2>
-    <p class="rv">O usuário do programa é o plantonista da curadoria. O passageiro só recebe o boletim, sem app e sem cadastro.</p>
+    <p class="rv">Duas pessoas de plantão leem as fontes oficiais, conferem cada aviso e publicam o boletim no canal. Você só recebe o texto, sem app e sem cadastro.</p>
   </div>
   <div class="wrap">
     <div class="acc rv">
       <article class="acc-panel is-open" data-i="0">
         <button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-0"><span class="acc-name">Registrar</span><span class="acc-when">5h30 e 15h30</span></button>
         <div class="acc-body" id="acc-0">
-          <p>O plantonista lê Grande Recife, CTTU, CBTU e APAC e registra só o que afeta as paradas do trecho.</p>
+          <p>Às 5h30 e às 15h30, quem está de plantão lê Grande Recife, CTTU, CBTU e APAC e registra só o que afeta as paradas do trecho.</p>
           <button class="acc-pic" type="button" data-lb="assets/cam00256.webp" data-lb-caption="Placa da Prefeitura do Recife anunciando a parada do BRT na Conde da Boa Vista. Foto: Philippe Bresil, CC BY-SA 4.0." aria-label="Ampliar a foto da placa"><img src="assets/cam00256-960.webp" srcset="assets/cam00256-480.webp 480w, assets/cam00256-960.webp 960w" sizes="(max-width: 860px) 90vw, 30vw" width="960" height="720" alt="Placa da Prefeitura do Recife anunciando a implantação de parada do BRT na Av. Conde da Boa Vista" loading="lazy" decoding="async"></button>
         </div>
       </article>
       <article class="acc-panel" data-i="1">
         <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-1"><span class="acc-name">Checar</span><span class="acc-when">antes de publicar</span></button>
         <div class="acc-body" id="acc-1">
-          <p>Outra pessoa confere o aviso. O autor não pode checar o próprio aviso (RN06).</p>
+          <p>Outra pessoa confere cada aviso antes de ele ir para o canal. Quem escreveu nunca confere o próprio aviso.</p>
           <button class="acc-pic" type="button" data-lb="assets/2022-09-10-11-40-02-proibido.webp" data-lb-caption="Placa de proibido estacionar, exceto ônibus, numa rua do Recife. Foto: Leonaardog, CC0." aria-label="Ampliar a foto da placa de trânsito"><img src="assets/2022-09-10-11-40-02-proibido-960.webp" srcset="assets/2022-09-10-11-40-02-proibido-480.webp 480w, assets/2022-09-10-11-40-02-proibido-960.webp 960w" sizes="(max-width: 860px) 90vw, 30vw" width="960" height="1280" alt="Placa de trânsito de proibido estacionar, exceto ônibus, numa rua do Recife" loading="lazy" decoding="async" style="object-position:50% 20%"></button>
         </div>
       </article>
       <article class="acc-panel" data-i="2">
         <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-2"><span class="acc-name">Publicar</span><span class="acc-when">6h30 e 16h30</span></button>
         <div class="acc-body" id="acc-2">
-          <p>O programa gera o boletim em texto puro, que o plantonista cola no canal de WhatsApp. Exemplo com dados fictícios.</p>
+          <p>Às 6h30 e às 16h30, o boletim sai em texto simples no canal do WhatsApp, pronto para ler ou ouvir. Exemplo com dados fictícios.</p>
           <div class="acc-phone" id="phone-box">
             <canvas id="phone-canvas" aria-hidden="true"></canvas>
             <div class="phone-fallback">
               <b>Conde Avisa. Boletim de 25/11/2026 às 06h30.</b><br><br>
-              Aviso 1 de 1: Desvio<br>O quê: linhas desviadas pela Rua da Aurora<br>Linhas: 040, 043<br>Onde: Rua do Hospício<br>Até quando: 28/11/2026 às 18h00<br>Fonte: CTTU, trânsito do Recife.<br><br>Projeto acadêmico, não oficial.
+              Aviso 1 de 1: Desvio<br>O quê: linhas desviadas pela Rua da Aurora<br>Linhas: 040, 043<br>Onde: Rua do Hospício<br>Até quando: 28/11/2026 às 18h00<br>Fonte: CTTU, trânsito do Recife.<br><br>Não oficial. Confira sempre a fonte.
             </div>
           </div>
         </div>
@@ -305,9 +305,9 @@
 <!-- A REGRA DOS 60 MINUTOS: a coisa viva -->
 <section class="section chapter chapter--sign rule" id="regra" aria-labelledby="h-regra">
   <div class="wrap rule-grid">
-    <h2 id="h-regra" class="rv">A regra dos 60 minutos.</h2>
-    <p class="lead rv">Um aviso só é útil se sai até 60 minutos antes do pico que o evento atinge. Para obra programada, o prazo é 20h da véspera.</p>
-    <p class="rule-note rv">Teste com os critérios de aceitação CA10 a CA12, ou mude os horários. A conta é a mesma do programa em Python (RN08).</p>
+    <h2 id="h-regra" class="rv">Vai dar tempo?</h2>
+    <p class="lead rv">Um aviso só ajuda se chega até 1 hora antes do pico. Para obra programada, até 20h da véspera. Teste com o seu caso.</p>
+    <p class="rule-note rv">Escolha o tipo de aviso, a hora em que o problema começa e quando o órgão avisou. Os picos são das 7h às 9h e das 17h às 19h.</p>
     <div class="calc rv">
       <form id="calc" onsubmit="return false">
         <div class="field">
@@ -326,19 +326,19 @@
           <input id="c-inicio" type="time" value="08:00" required>
         </div>
         <div class="field">
-          <label for="c-fonte">A fonte publicou</label>
+          <label for="c-fonte">O órgão avisou</label>
           <div class="field-row">
-            <select id="c-dia" aria-label="Dia da publicação na fonte">
+            <select id="c-dia" aria-label="Dia em que o órgão avisou">
               <option value="0">no dia</option>
               <option value="-1">na véspera</option>
             </select>
             <input id="c-fonte" type="time" value="05:50" required>
           </div>
         </div>
-        <div class="presets" role="group" aria-label="Exemplos dos critérios de aceitação">
-          <button type="button" class="chip" data-p="desvio|08:00|0|05:50">CA10: 05h50</button>
-          <button type="button" class="chip" data-p="desvio|08:00|0|06:01">CA10: 06h01</button>
-          <button type="button" class="chip" data-p="obra|07:00|-1|20:00">CA11: obra</button>
+        <div class="presets" role="group" aria-label="Exemplos">
+          <button type="button" class="chip" data-p="desvio|08:00|0|05:50">Aviso às 5h50</button>
+          <button type="button" class="chip" data-p="desvio|08:00|0|06:01">Aviso às 6h01</button>
+          <button type="button" class="chip" data-p="obra|07:00|-1|20:00">Obra avisada na véspera</button>
           <button type="button" class="chip" data-p="chuva forte|16:00|0|14:10">Chuva às 16h</button>
         </div>
       </form>
@@ -365,7 +365,7 @@
   <div class="wrap gen-grid">
     <div class="gen-intro">
       <h2 id="h-gerador" class="rv">Monte o boletim de amanhã.</h2>
-      <p class="lead rv">O programa do plantonista, agora no navegador: registre avisos, peça a checagem de outra pessoa e veja o boletim que vai para o WhatsApp. As regras e as mensagens de erro são as do Python (RN01 a RN10), e a planilha abre no programa.</p>
+      <p class="lead rv">Para quem faz o plantão: registre os avisos das fontes oficiais, peça a conferência de um colega e copie o boletim pronto para o canal. Os avisos ficam só neste navegador, e a planilha abre no Excel ou no Google Planilhas.</p>
     </div>
 
     <form class="gen-form spot rv" id="gen-form" novalidate>
@@ -385,8 +385,8 @@
         <div class="field"><label for="g-hora-fonte">Horário na fonte</label><input id="g-hora-fonte" name="hora_fonte" type="datetime-local"></div>
       </div>
       <div class="gf-row gf-2">
-        <div class="field"><label for="g-autor">Autor</label><input id="g-autor" name="autor" autocomplete="off" placeholder="Arthur"></div>
-        <div class="field"><label for="g-checador">Checado por <em>outra pessoa</em></label><input id="g-checador" name="checador" autocomplete="off" placeholder="Rafael"></div>
+        <div class="field"><label for="g-autor">Autor</label><input id="g-autor" name="autor" autocomplete="off" placeholder="Seu nome"></div>
+        <div class="field"><label for="g-checador">Conferido por <em>outra pessoa</em></label><input id="g-checador" name="checador" autocomplete="off" placeholder="Nome de quem conferiu"></div>
       </div>
       <p class="gen-error" id="g-erro" role="alert"></p>
       <div class="gen-actions">
@@ -431,137 +431,38 @@
         <button type="button" class="hold" id="g-publicar" data-hold="1600">
           <span class="hold-fill" aria-hidden="true"></span>
           <span class="hold-label"><span class="hold-idle">Segure para publicar</span><span class="hold-done">Publicado no canal</span></span>
-          <span class="sr">Aperte e segure por 1,6 segundo para marcar o horário no canal (RF06)</span>
+          <span class="sr">Aperte e segure por 1,6 segundo para marcar o boletim como publicado no canal</span>
         </button>
       </div>
       <p class="gen-status" id="g-status" aria-live="polite"></p>
 
       <details class="gen-report">
-        <summary>Relatório de antecedência <span>RN10</span></summary>
+        <summary>Relatório de antecedência <span>quanto chegou a tempo</span></summary>
         <pre id="g-relatorio"></pre>
       </details>
     </div>
   </div>
 </section>
 
-<!-- O QUE A V0.1 FAZ -->
-<section class="section chapter chapter--dawn" aria-labelledby="h-faz">
-  <div class="wrap features">
-    <figure class="rv">
-      <button class="round" type="button" data-lb="assets/parada-de-onibus.webp" data-lb-caption="Pessoas esperando numa parada de ônibus com abrigo. Foto: flavia souza fotoarte, CC BY 2.0." aria-label="Ampliar a foto da parada"><img src="assets/parada-de-onibus-960.webp" srcset="assets/parada-de-onibus-480.webp 480w, assets/parada-de-onibus-960.webp 960w" sizes="(max-width: 860px) 86vw, 46vw" width="960" height="639" alt="Pessoas esperando numa parada de ônibus com abrigo, em preto e branco" loading="lazy" decoding="async"></button>
-    </figure>
-    <div class="features-body">
-      <h2 id="h-faz" class="rv">O que a v0.1 faz.</h2>
-      <ul class="points">
-        <li class="rv spot"><h3><span class="dot"></span>Registra o aviso</h3><p>Tipo, fonte, o quê, linhas, onde, início, fim, link e horário na fonte (RF01).</p></li>
-        <li class="rv spot"><h3><span class="dot"></span>Recusa o que não serve</h3><p>Fonte, tipo ou parada fora da lista voltam com as opções aceitas (RF02).</p></li>
-        <li class="rv spot"><h3><span class="dot"></span>Exige dupla checagem</h3><p>Um segundo integrante confere antes de qualquer publicação (RF03).</p></li>
-        <li class="rv spot"><h3><span class="dot"></span>Lista a situação</h3><p>Checado ou não, horário na fonte, no canal e antecedência (RF04).</p></li>
-        <li class="rv spot"><h3><span class="dot"></span>Gera o boletim</h3><p>6h30 ou 16h30, ou "Sem mudanças hoje" quando não há aviso (RF05).</p></li>
-        <li class="rv spot"><h3><span class="dot"></span>Marca a publicação</h3><p>Grava o horário no canal uma vez, no primeiro boletim (RF06).</p></li>
-        <li class="rv spot"><h3><span class="dot"></span>Mede a antecedência</h3><p>Útil na fonte, útil no canal e o atraso em minutos (RF07).</p></li>
-        <li class="rv spot"><h3><span class="dot"></span>Faz o relatório</h3><p>Percentual útil, atraso médio e contagem por tipo de aviso (RF08).</p></li>
-        <li class="rv spot"><h3><span class="dot"></span>Guarda em planilha</h3><p>Tudo em avisos.csv, que abre no Excel ou no Google Planilhas (RF09).</p></li>
-      </ul>
-      <p class="tech rv"><span><b>Python 3</b> puro, sem bibliotecas externas</span><span><b>Sem internet</b> e sem serviço pago</span><span><b>16 testes</b> para os critérios CA01 a CA14</span></p>
+<!-- PERGUNTAS FREQUENTES: as regras do Conde Avisa ditas para quem usa -->
+<section class="section chapter chapter--storm faq" id="perguntas" aria-labelledby="h-perguntas">
+  <div class="wrap faq-grid">
+    <div class="faq-side">
+      <h2 id="h-perguntas" class="rv">Perguntas frequentes.</h2>
+      <p class="rv">O que saber antes de confiar num aviso do Conde Avisa.</p>
+      <figure class="rv">
+        <button class="round" type="button" data-lb="assets/parada-de-onibus.webp" data-lb-caption="Pessoas esperando numa parada de ônibus com abrigo. Foto: flavia souza fotoarte, CC BY 2.0." aria-label="Ampliar a foto da parada"><img src="assets/parada-de-onibus-960.webp" srcset="assets/parada-de-onibus-480.webp 480w, assets/parada-de-onibus-960.webp 960w" sizes="(max-width: 860px) 86vw, 38vw" width="960" height="639" alt="Pessoas esperando numa parada de ônibus com abrigo, em preto e branco" loading="lazy" decoding="async"></button>
+      </figure>
     </div>
-  </div>
-</section>
-
-<!-- REGRAS, ACESSIBILIDADE E ESCOPO -->
-<section class="section chapter chapter--storm rules" id="regras" aria-labelledby="h-regras">
-  <div class="wrap">
-  <h2 id="h-regras" class="rv">Regras, acessibilidade e limites.</h2>
-
-  <div class="cat rv"><h3>Regras de negócio</h3><span>11 regras</span></div>
-  <ul class="items">
-    <li class="item rv spot"><span class="pic sym">RN01</span><div><p class="top"><b>Só fontes oficiais</b><em>Artefato II</em></p><p>Grande Recife, CTTU, CBTU ou APAC. Qualquer outra é recusada.</p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN02</span><div><p class="top"><b>Seis tipos de aviso</b><em>Devolutiva</em></p><p>Obra, desvio, interdição, parada desativada, mudança de linha e chuva forte.</p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN03</span><div><p class="top"><b>Só o trecho</b><em>Recorte</em></p><p>Sete paradas do Derby à Ponte Duarte Coelho, ou "Todo o trecho". <strong>Lista a confirmar em campo.</strong></p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN04</span><div><p class="top"><b>Texto curto e completo</b><em>Leitura em 20 s</em></p><p>"O quê" com até 100 caracteres. Linhas obrigatórias, exceto em chuva forte.</p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN05</span><div><p class="top"><b>Datas sem ambiguidade</b><em>Equipe</em></p><p>DD/MM/AAAA HH:MM. O fim é igual ou depois do início.</p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN06</span><div><p class="top"><b>Dupla checagem</b><em>Risco R2</em></p><p>Quem confere é sempre outra pessoa, nunca o autor.</p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN07</span><div><p class="top"><b>O que entra no boletim</b><em>Risco R6</em></p><p>Só avisos checados, vigentes e já publicados pela fonte. Rodapé "não oficial" sempre.</p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN08</span><div><p class="top"><b>Antecedência útil</b><em>Artefato III</em></p><p>60 min antes do pico atingido, com o limite incluído. Obra: até 20h da véspera.</p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN09</span><div><p class="top"><b>Atraso fonte → canal</b><em>Artefato II</em></p><p>Horário no canal menos horário na fonte, em minutos.</p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN10</span><div><p class="top"><b>Leitura do relatório</b><em>Artefato III</em></p><p>Menos de 10 eventos: inconclusivo. 60% ou mais: fonte a tempo. Menos de 40%: o dado nasce tarde.</p></div></li>
-    <li class="item rv spot"><span class="pic sym">RN11</span><div><p class="top"><b>Nenhum dado de passageiro</b><em>LGPD</em></p><p>Só o nome de quem escreveu e de quem conferiu o aviso.</p></div></li>
-  </ul>
-
-  <div class="cat rv"><h3>Acessibilidade</h3><span>6 critérios</span></div>
-  <ul class="items">
-    <li class="item rv spot"><span class="pic sym paper">AC01</span><div><p class="top"><b>Só texto</b><em>Leitor de tela</em></p><p>Nada depende de imagem, cor, emoji ou negrito. Conferido com TalkBack e VoiceOver.</p></div></li>
-    <li class="item rv spot"><span class="pic sym paper">AC02</span><div><p class="top"><b>Um rótulo por linha</b><em>Boletim</em></p><p>O quê, Linhas, Onde, Até quando, Fonte. Cada aviso começa com "Aviso 1 de 2".</p></div></li>
-    <li class="item rv spot"><span class="pic sym paper">AC03</span><div><p class="top"><b>Sem sigla solta</b><em>Boletim</em></p><p>"16h30", datas DD/MM/AAAA e "CTTU, trânsito do Recife".</p></div></li>
-    <li class="item rv spot"><span class="pic sym paper">AC04</span><div><p class="top"><b>Leitura curta</b><em>RN04</em></p><p>Até 100 caracteres no "o quê", em linguagem simples.</p></div></li>
-    <li class="item rv spot"><span class="pic sym paper">AC05</span><div><p class="top"><b>Só teclado</b><em>Programa</em></p><p>Opções numeradas. Errou a opção? A pergunta repete sem apagar o resto.</p></div></li>
-    <li class="item rv spot"><span class="pic sym paper">AC06</span><div><p class="top"><b>Cartaz legível</b><em>Em campo</em></p><p>Letra grande, alto contraste e o link escrito ao lado do QR code.</p></div></li>
-  </ul>
-
-  <div class="cat rv"><h3>Fora da v0.1</h3><span>e por quê</span></div>
-  <ul class="items">
-    <li class="item rv spot"><span class="pic sym grey">WA</span><div><p class="top"><b>Envio automático ao WhatsApp</b></p><p>A API é paga e exige aprovação. O plantonista copia e cola.</p></div></li>
-    <li class="item rv spot"><span class="pic sym grey">WEB</span><div><p class="top"><b>Leitura automática das fontes</b></p><p>Só quando o órgão publicar dado estruturado.</p></div></li>
-    <li class="item rv spot"><span class="pic sym grey">GPS</span><div><p class="top"><b>Lotação em tempo real</b></p><p>O squad não promete o que não tem (Cenário 1).</p></div></li>
-    <li class="item rv spot"><span class="pic sym grey">20h</span><div><p class="top"><b>Boletim da véspera</b></p><p>Fica para a fase 2. A calculadora acima mostra por que ele importa.</p></div></li>
-  </ul>
-  </div>
-</section>
-
-<!-- CRITÉRIOS DE ACEITAÇÃO -->
-<section class="section chapter chapter--paper tests" aria-labelledby="h-testes">
-  <div class="wrap tests-grid">
-    <h2 id="h-testes" class="rv">Como conferir.</h2>
-    <p class="lead rv">Catorze critérios, cada um com um teste automático no repositório. Os dados dos exemplos são fictícios.</p>
-    <div class="table-wrap rv">
-      <table>
-        <thead><tr><th scope="col">Critério</th><th scope="col">Dado</th><th scope="col">Quando</th><th scope="col">Então</th></tr></thead>
-        <tbody>
-          <tr><td>CA01</td><td>Planilha vazia</td><td>Registra o desvio com a fonte "cttu"</td><td>Salvo como "CTTU", aguardando checagem<span class="refs">RF01 · RN01</span></td></tr>
-          <tr><td>CA02</td><td>Aviso em registro</td><td>Fonte "Grupo de bairro"</td><td>Mostra as quatro fontes aceitas; nada é salvo<span class="refs">RF02 · RN01</span></td></tr>
-          <tr><td>CA03</td><td>Aviso em registro</td><td>Local "Boa Viagem"</td><td>Parada fora do trecho; nada é salvo<span class="refs">RF02 · RN03</span></td></tr>
-          <tr><td>CA04</td><td>Aviso em registro</td><td>Fim antes do início, ou data "2026-11-25"</td><td>Informa o campo e o formato; nada é salvo<span class="refs">RF01 · RN05</span></td></tr>
-          <tr><td>CA05</td><td>Aviso em registro</td><td>"O quê" com 101 caracteres</td><td>"use no máximo 100 caracteres"<span class="refs">RF01 · RN04</span></td></tr>
-          <tr><td>CA06</td><td>Chuva forte da APAC, todo o trecho</td><td>Linhas em branco</td><td>Aceito com linhas = "todas"; desvio sem linhas é recusado<span class="refs">RF01 · RN04</span></td></tr>
-          <tr><td>CA07</td><td>Aviso escrito por Arthur</td><td>"arthur" tenta checar; depois Rafael checa</td><td>Primeira recusada; segunda aceita<span class="refs">RF03 · RN06</span></td></tr>
-          <tr><td>CA08</td><td>Só um aviso não checado</td><td>Boletim de 25/11 às 6h30</td><td>"Sem mudanças hoje" e rodapé "não oficial"<span class="refs">RF05 · RN07</span></td></tr>
-          <tr><td>CA09</td><td>Checado, não checado, vencido e futuro</td><td>Boletim de 25/11 às 6h30</td><td>Só o checado aparece, com todos os rótulos<span class="refs">RF05 · RN07 · AC02</span></td></tr>
-          <tr><td>CA10</td><td>Evento às 08:00, prazo 06:00</td><td>Fonte às 05:50, 06:00 e 06:01</td><td>Útil: sim, sim (limite) e não<span class="refs">RF07 · RN08</span></td></tr>
-          <tr><td>CA11</td><td>Obra às 07:00 de 26/11</td><td>Fonte em 25/11 às 20:00 ou 21:00</td><td>Útil: sim e não<span class="refs">RF07 · RN08</span></td></tr>
-          <tr><td>CA12</td><td>Aviso da fonte às 05:50</td><td>Boletim das 6h30 publicado</td><td>Atraso 40 min; útil na fonte, tarde no canal<span class="refs">RF06 · RF07 · RN09</span></td></tr>
-          <tr><td>CA13</td><td>4 avisos registrados</td><td>Abre o relatório</td><td>"Inconclusivo: menos de 10 eventos"<span class="refs">RF08 · RN10</span></td></tr>
-          <tr><td>CA14</td><td>10 avisos, 7 a tempo</td><td>Abre o relatório</td><td>"7 (70%)" e "Fonte publica a tempo"; com 3, "Cenário 2"<span class="refs">RF08 · RN10</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- EQUIPE E TAREFAS -->
-<section class="section chapter chapter--amber team" id="equipe" aria-labelledby="h-equipe">
-  <div class="wrap panel">
-    <h2 id="h-equipe" class="rv">Quem faz o quê.</h2>
-    <figure class="rv">
-      <button class="round" type="button" data-lb="assets/ponte-duarte-coelho-boa-vista-recife-capibaribe.webp" data-lb-caption="Ponte Duarte Coelho sobre o Rio Capibaribe, com ônibus passando e os prédios da Boa Vista ao fundo. Foto: marcusrg, CC BY 2.0." aria-label="Ampliar a foto da Ponte Duarte Coelho"><img src="assets/ponte-duarte-coelho-boa-vista-recife-capibaribe-960.webp" srcset="assets/ponte-duarte-coelho-boa-vista-recife-capibaribe-480.webp 480w, assets/ponte-duarte-coelho-boa-vista-recife-capibaribe-960.webp 960w" sizes="(max-width: 860px) 86vw, 38vw" width="960" height="702" alt="Ponte Duarte Coelho sobre o Rio Capibaribe, com ônibus passando e prédios da Boa Vista ao fundo" loading="lazy" decoding="async"></button>
-    </figure>
-    <div class="panel-text">
-      <div class="rv">
-        <h3>Sete pessoas, doze tarefas</h3>
-        <ul class="members">
-          <li><span class="dot"></span><p><b>Juan</b> <span>coordenação e riscos · T06, T11: repositório, menu e planilha</span></p></li>
-          <li><span class="dot"></span><p><b>Luiz Barreto</b> <span>redação e defesa · T01: visão geral e recorte</span></p></li>
-          <li><span class="dot"></span><p><b>Arthur</b> <span>curadoria · T02, T08: registro e checagem</span></p></li>
-          <li><span class="dot"></span><p><b>Rafael</b> <span>curadoria · T03, T09: boletim e acessibilidade</span></p></li>
-          <li><span class="dot"></span><p><b>Berto</b> <span>campo · T07: paradas e fontes em campo</span></p></li>
-          <li><span class="dot"></span><p><b>Heitor</b> <span>campo · T05, T12: critérios e testes</span></p></li>
-          <li><span class="dot"></span><p><b>Breno</b> <span>dados · T04, T10: antecedência e relatório</span></p></li>
-        </ul>
-      </div>
-      <div class="rv">
-        <h3>Quando</h3>
-        <p class="plan"><b>Até 16/11:</b> definições, requisitos, regras e critérios (T01 a T06). <b>Até 20/11:</b> lista de paradas em campo (T07). <b>Até 23/11:</b> cada integrante revisa e assume a sua parte do código (T08 a T12).</p>
-      </div>
-      <div class="rv"><a class="btn btn--ink magnet" href="https://github.com/jfrancomelo-eng/Atv.-FP">Abrir o repositório</a></div>
+    <div class="faq-list">
+      <details class="qa rv" open><summary>O que é o Conde Avisa?</summary><p>Um canal de WhatsApp com os avisos que mudam a sua viagem de ônibus na Av. Conde da Boa Vista, do Derby à Ponte Duarte Coelho: obra, desvio, interdição, parada desativada, mudança de linha e chuva forte.</p></details>
+      <details class="qa rv"><summary>Quando chegam os avisos?</summary><p>Em dois boletins por dia, às 6h30 e às 16h30. Quando nada muda no trecho, o boletim diz "Sem mudanças hoje", para você saber que está tudo certo.</p></details>
+      <details class="qa rv"><summary>De onde vêm as informações?</summary><p>Só de fontes oficiais: Grande Recife Consórcio de Transporte, CTTU, CBTU e APAC. Cada aviso diz a fonte e traz o link. Boato e grupo de bairro não entram.</p></details>
+      <details class="qa rv"><summary>O Conde Avisa é oficial?</summary><p>Não. A gente republica os avisos oficiais, e cada um é conferido por duas pessoas antes de sair. Mesmo assim, confira sempre a fonte.</p></details>
+      <details class="qa rv"><summary>Por que uma hora antes do pico?</summary><p>Porque é o tempo de mudar o caminho antes de sair de casa. Os picos são das 7h às 9h e das 17h às 19h. Obra programada a gente tenta avisar até 20h da véspera.</p></details>
+      <details class="qa rv"><summary>Preciso instalar app ou fazer cadastro?</summary><p>Não. O boletim chega como texto no WhatsApp, e este site funciona no navegador do celular.</p></details>
+      <details class="qa rv"><summary>Vocês guardam meus dados?</summary><p>Não guardamos nome nem telefone de quem recebe os avisos. Na área do plantonista, os avisos ficam só no navegador de quem está usando.</p></details>
+      <details class="qa rv"><summary>Funciona com leitor de tela?</summary><p>Sim. O boletim é só texto, com uma informação por linha, horários escritos como "16h30" e as siglas explicadas, como "CTTU, trânsito do Recife".</p></details>
     </div>
   </div>
 </section>
@@ -576,12 +477,12 @@
     <span style="height:70%">A</span><span style="height:96%">V</span><span style="height:60%">I</span><span style="height:88%">S</span><span style="height:74%">A</span>
   </div>
   <div class="foot-links">
-    <div><b>Documentação</b><a href="https://github.com/jfrancomelo-eng/Atv.-FP/blob/main/REQUISITOS.md">Requisitos e rastreabilidade</a><a href="https://github.com/jfrancomelo-eng/Atv.-FP/blob/main/HISTORICO-DO-SITE.md">Histórico do site</a><a href="Requisitos_Conde_Avisa.docx">Requisitos (.docx)</a><a href="AV2_Entrega_1_Conde_Avisa.docx">Documento da entrega (.docx)</a><a href="https://github.com/jfrancomelo-eng/Atv.-FP#readme">README no GitHub</a></div>
-    <div><b>Código</b><a href="https://github.com/jfrancomelo-eng/Atv.-FP/blob/main/main.py">main.py</a><a href="https://github.com/jfrancomelo-eng/Atv.-FP/tree/main/conde_avisa">conde_avisa/</a><a href="https://github.com/jfrancomelo-eng/Atv.-FP/blob/main/tests/test_conde_avisa.py">Testes do programa (CA01 a CA14)</a><a href="https://github.com/jfrancomelo-eng/Atv.-FP/blob/main/tests/test_site_regras.mjs">Testes do site (CA01 a CA24)</a></div>
-    <div><b>Projeto</b><span>AdmTech · Lente 7</span><span>Última Milha do Trabalho e do Estudo</span><span>CESAR School, Recife</span></div>
-    <div><b>Aviso</b><span>Projeto acadêmico, não oficial. Confira sempre a fonte de cada aviso.</span></div>
+    <div><b>Conde Avisa</b><a href="#painel">Painel ao vivo</a><a href="#regra">Vai dar tempo?</a><a href="#perguntas">Perguntas frequentes</a><a href="#gerador">Para plantonistas</a></div>
+    <div><b>Fontes dos avisos</b><span>Grande Recife Consórcio de Transporte</span><span>CTTU, trânsito do Recife</span><span>CBTU, metrô do Recife</span><span>APAC, alertas de chuva</span></div>
+    <div><b>Trecho</b><span>Av. Conde da Boa Vista, do Derby à Ponte Duarte Coelho</span><span>Recife, Pernambuco</span></div>
+    <div><b>Aviso</b><span>O Conde Avisa não é um canal oficial. Republicamos os avisos das fontes oficiais; confira sempre a fonte de cada aviso.</span></div>
   </div>
-  <p class="credits">Fotos: <a href="https://commons.wikimedia.org/w/index.php?curid=25952717">Corredor exclusivo de ônibus na Av. Conde da Boa Vista</a>, A. Júnior, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:CAM00256.jpg">Placa da parada do BRT na Conde da Boa Vista</a>, Philippe Bresil, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=122864434">Proibido estacionamento de ônibus</a>, Leonaardog, CC0; <a href="https://www.flickr.com/photos/134077223@N03/30217631795">Parada de ônibus</a>, flavia souza fotoarte, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=119251012">Ponte Duarte Coelho</a>, marcusrg, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=118470708">Sobrevoo de áreas afetadas pela chuva, 30/05/2022</a>, Palácio do Planalto, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. O filme do corredor (letreiro, ônibus e chuva) foi gerado por IA para o projeto. Cenas 3D desenhadas em código. Componentes de interface adaptados de React Bits (MIT + Commons Clause) e Uiverse (MIT).</p>
+  <p class="credits">Fotos: <a href="https://commons.wikimedia.org/w/index.php?curid=25952717">Corredor exclusivo de ônibus na Av. Conde da Boa Vista</a>, A. Júnior, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:CAM00256.jpg">Placa da parada do BRT na Conde da Boa Vista</a>, Philippe Bresil, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=122864434">Proibido estacionamento de ônibus</a>, Leonaardog, CC0; <a href="https://www.flickr.com/photos/134077223@N03/30217631795">Parada de ônibus</a>, flavia souza fotoarte, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=118470708">Sobrevoo de áreas afetadas pela chuva, 30/05/2022</a>, Palácio do Planalto, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. O filme do corredor foi gerado por IA. Cenas 3D desenhadas em código.</p>
   <div class="foot-last"><span>Conde Avisa · Recife · 2026</span><a class="btn btn--sign btn--small" href="#topo">Voltar ao topo</a></div>
 </footer>
 

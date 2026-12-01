@@ -46,7 +46,7 @@
     $('g-inicio').value = toLocal(new Date(+dia + 8 * 36e5));
     $('g-fim').value = toLocal(new Date(+dia + 3 * 864e5 + 18 * 36e5));
     $('g-hora-fonte').value = toLocal(new Date(+dia + 5 * 36e5 + 50 * 6e4));
-    $('g-autor').value = 'Arthur'; $('g-checador').value = 'Rafael';
+    $('g-autor').value = 'Ana'; $('g-checador').value = 'Bruno';
     contar(); erro.textContent = '';
     form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
   }
@@ -169,7 +169,7 @@
     const n = publicar(incluidos, momento);
     guardar(); render(false);
     if (!incluidos.length) status('Boletim "Sem mudanças hoje" publicado. Nenhum aviso para marcar.');
-    else status(n ? `Horário no canal marcado em <b>${n}</b> aviso${n > 1 ? 's' : ''} (RF06). Veja o atraso na lista.` : 'Esses avisos já tinham horário no canal: ele é gravado uma vez só.');
+    else status(n ? `Publicado: horário no canal marcado em <b>${n}</b> aviso${n > 1 ? 's' : ''}. Veja o atraso na lista.` : 'Esses avisos já tinham horário no canal: ele é gravado uma vez só.');
   });
   $('g-export').addEventListener('click', () => {
     const blob = new Blob([toCSV(avisos)], { type: 'text/csv;charset=utf-8' });
@@ -177,7 +177,7 @@
     const a = Object.assign(document.createElement('a'), { href: url, download: 'avisos.csv' });
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status(`avisos.csv com ${avisos.length} aviso${avisos.length === 1 ? '' : 's'}. Abre no Excel e no programa (python main.py).`);
+    status(`avisos.csv com ${avisos.length} aviso${avisos.length === 1 ? '' : 's'}. Abre no Excel e no Google Planilhas.`);
   });
   $('g-import').addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0];

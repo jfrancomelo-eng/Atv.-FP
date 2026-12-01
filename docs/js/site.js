@@ -3,6 +3,13 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
   window.__corr = 0;
+
+  /* ---------- canal do WhatsApp: cole aqui o link do canal e o botão "Entrar no canal" aparece no herói ---------- */
+  const CANAL_URL = '';
+  if (CANAL_URL) {
+    document.querySelectorAll('[data-canal]').forEach((a) => { a.href = CANAL_URL; a.target = '_blank'; a.rel = 'noopener'; a.hidden = false; });
+    document.querySelectorAll('[data-sem-canal]').forEach((a) => { a.className = 'more'; });
+  }
   const $ = (id) => document.getElementById(id);
   const html = document.documentElement;
 
@@ -32,18 +39,18 @@
 
     const vf = $('v-fonte'), vc = $('v-canal');
     vf.className = 'verdict ' + (okF ? 'ok' : 'late');
-    vf.querySelector('.v').textContent = okF ? 'Fonte a tempo' : 'Fonte tarde';
-    vf.querySelector('.d').textContent = `Publicou ${hhmm(fonte)}, ${okF ? dur(prazo - fonte) + ' antes' : dur(fonte - prazo) + ' depois'} do prazo.`;
+    vf.querySelector('.v').textContent = okF ? 'Órgão a tempo' : 'Órgão tarde';
+    vf.querySelector('.d').textContent = `Avisou ${hhmm(fonte)}, ${okF ? dur(prazo - fonte) + ' antes' : dur(fonte - prazo) + ' depois'} do prazo.`;
     vc.className = 'verdict ' + (okC ? 'ok' : 'late');
-    vc.querySelector('.v').textContent = okC ? 'Canal a tempo' : 'Canal tarde';
+    vc.querySelector('.v').textContent = okC ? 'Boletim a tempo' : 'Boletim tarde';
     vc.querySelector('.d').textContent = `Boletim das ${hhmm(bol)}, ${okC ? dur(prazo - bol) + ' antes' : dur(bol - prazo) + ' depois'} do prazo.`;
 
     const alvo = tipo === 'obra'
       ? `Obra programada que começa às ${hhmm(inicio)}: o prazo é <b>20h00 da véspera</b>.`
       : `O evento das ${hhmm(inicio)} atinge o pico das ${hhmm(pico)}. O prazo é <b>${hhmm(prazo)}</b>, 60 minutos antes.`;
     const fim = okF && !okC
-      ? ' A fonte foi a tempo, mas o boletim fixo chega tarde: é o achado da seção 11 da documentação.'
-      : !okF ? ' A fonte já publicou tarde: nenhuma curadoria chega antes dela (Cenário 2).' : ' Fonte e canal a tempo: o aviso pode mudar a decisão.';
+      ? ' O órgão avisou a tempo, mas o próximo boletim só sai depois do prazo.'
+      : !okF ? ' O órgão avisou tarde: nenhum canal consegue avisar antes dele.' : ' Órgão e boletim a tempo: dá para mudar o caminho antes de sair.';
     $('c-explain').innerHTML = alvo + fim;
 
     const pts = [fonte, prazo, bol, pico == null ? inicio : pico];
@@ -237,8 +244,6 @@
     gsap.set('.wall .tile', { scale: 0.92, opacity: 0 });
     onSeen(wall, () => gsap.to('.wall .tile', { scale: 1, opacity: 1, ease: 'power3.out', duration: 0.8, stagger: 0.05, clearProps: 'transform' }));
   }
-  gsap.fromTo('.features .round img', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.features', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.fromTo('.panel .round', { rotation: -6 }, { rotation: 0, ease: 'none', scrollTrigger: { trigger: '.panel', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.set('.blocks span:not(.gap)', { scaleY: 0, transformOrigin: '50% 100%' });
   onSeen(document.querySelector('.footer'), () => gsap.to('.blocks span:not(.gap)', { scaleY: 1, ease: 'expo.out', duration: 1.2, stagger: 0.05 }));
 })();
