@@ -2,7 +2,8 @@
 
 > 🌐 **Site do projeto:** **[jfrancomelo-eng.github.io/Atv.-FP](https://jfrancomelo-eng.github.io/Atv.-FP/)**  
 > 📄 **Documento da entrega:** [docs/AV2_Entrega_1_Conde_Avisa.docx](docs/AV2_Entrega_1_Conde_Avisa.docx)  
-> 🧭 **Documento de requisitos e rastreabilidade (requisito → programa → site → teste):** **[REQUISITOS.md](REQUISITOS.md)** · [versão .docx](docs/Requisitos_Conde_Avisa.docx)
+> 🧭 **Documento de requisitos e rastreabilidade (requisito → programa → site → teste):** **[REQUISITOS.md](REQUISITOS.md)** · [versão .docx](docs/Requisitos_Conde_Avisa.docx)  
+> 🕘 **Histórico do site, da primeira versão à atual:** **[HISTORICO-DO-SITE.md](HISTORICO-DO-SITE.md)**
 
 ## Sobre o site
 
@@ -211,6 +212,7 @@ Atv.-FP/
 ├── tests/test_site_regras.mjs # CA01-CA17 e CA24 no site (e site igual ao Python)
 ├── dados/exemplo.csv        # 3 avisos FICTÍCIOS para demonstração
 ├── REQUISITOS.md            # requisitos e rastreabilidade: programa, site e testes
+├── HISTORICO-DO-SITE.md     # o que mudou no site, versão por versão (capturas em historico/)
 └── docs/                    # site (GitHub Pages) e documentos .docx
     └── js/regras.js         # as regras do Python portadas para o site
 ```
