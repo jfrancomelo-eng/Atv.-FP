@@ -2,7 +2,7 @@
 
 > 🌐 **Site atual:** [jfrancomelo-eng.github.io/Atv.-FP](https://jfrancomelo-eng.github.io/Atv.-FP/) · 🧭 **Requisitos e rastreabilidade:** [REQUISITOS.md](REQUISITOS.md) · 📘 [README](README.md)
 
-Este arquivo registra **o que mudou no site do Conde Avisa, da primeira versão até a atual**: o que entrou, o que saiu, por quê, e quais requisitos cada mudança atende. O site fica na pasta [`docs/`](docs/) e é publicado pelo GitHub Pages a partir do ramo `main`.
+Este arquivo registra **o que mudou no site do Conde Avisa, da primeira versão até a atual (v4)**: o que entrou, o que saiu, por quê, e quais requisitos cada mudança atende. O site fica na pasta [`docs/`](docs/) e é publicado pelo GitHub Pages a partir do ramo `main`.
 
 ## Resumo
 
@@ -13,6 +13,7 @@ Este arquivo registra **o que mudou no site do Conde Avisa, da primeira versão 
 | **v2** | 30/11/2026 | entrou no [`7429fee`](https://github.com/jfrancomelo-eng/Atv.-FP/commit/7429fee) | Funções novas: abertura com o interruptor de vidro, portal, painel ao vivo, gerador de boletim e componentes do Arsenal. | — | — |
 | **v3** | 30/11/2026 | [`7429fee`](https://github.com/jfrancomelo-eng/Atv.-FP/commit/7429fee) | Redesign "capítulos de cor": nova fonte, cores das horas do dia, novos botões, filme guiado pela rolagem, galeria e sanfona. | 281 (10,6 MB*) | — |
 | **v3.1** | 30/11/2026 | [`04b6529`](https://github.com/jfrancomelo-eng/Atv.-FP/commit/04b6529) | Requisitos: as regras do site num arquivo só, igual ao Python, com 24 testes automáticos e o documento de rastreabilidade. | 283 (10,7 MB*) | 24, todos passam |
+| **v4** | 01/12/2026 | [`e2deb26`](https://github.com/jfrancomelo-eng/Atv.-FP/commit/e2deb26) | Versão de produto: sem os critérios de faculdade, com perguntas frequentes e textos para quem usa o canal. | 283 (10,7 MB*) | 24, todos passam |
 
 \* Dos 10,6 MB, 4,5 MB são os 236 quadros do filme (duas resoluções), que só baixam quando o filme se aproxima da tela. A primeira tela da v3 pesa bem menos que a da v1, porque as fotos viraram WebP no tamanho de cada tela.
 
@@ -117,9 +118,28 @@ Pedido do professor: um documento de requisitos (funcionais, não funcionais, re
 
 ---
 
+## v4 — versão de produto (01/12/2026)
+
+Pedido do squad: o site como um produto de verdade, pensado para quem pega ônibus na Conde da Boa Vista e para quem faz o plantão, sem os critérios de faculdade.
+
+| O que saiu | O que entrou no lugar |
+|---|---|
+| Os códigos RF, RN, AC e CA espalhados pelo site | Textos em linguagem de quem usa |
+| "O que a v0.1 faz", "Regras, acessibilidade e limites", "Como conferir" (tabela CA01–CA14) e "Quem faz o quê" (equipe e tarefas) | **Perguntas frequentes**: oito perguntas que explicam as mesmas regras (fontes oficiais, horários do boletim, não oficial, uma hora antes do pico, sem app e sem cadastro, dados, leitor de tela) |
+| "A regra dos 60 minutos" com atalhos "CA10", "CA11" | **"Vai dar tempo?"**, com exemplos do dia a dia e vereditos "Órgão a tempo/tarde" e "Boletim a tempo/tarde" |
+| "Gerador" e "Repositório" no menu | Menu de produto: Painel ao vivo, Como funciona, Perguntas, Para plantonistas e o botão "Vai dar tempo?" |
+| Rodapé com requisitos, histórico, testes e código | Rodapé com as fontes oficiais, o trecho e o aviso de canal não oficial |
+| "AdmTech · Lente 7 · CESAR School" e citações aos artefatos | Só o trecho e a cidade |
+
+Entrou também o botão **"Entrar no canal do WhatsApp"**, pronto no herói, mas escondido até o canal existir: basta colar o link em `CANAL_URL`, no [`docs/js/site.js`](docs/js/site.js).
+
+Ficou igual, de propósito: o texto do boletim gerado, inclusive o rodapé "Projeto acadêmico da CESAR School, não oficial", porque ele é o mesmo do programa em Python e os testes comparam os dois. O documento de requisitos e o programa continuam no repositório.
+
+---
+
 ## Seções do site em cada versão
 
-| Seção | v1 | v2 | v3 (atual) |
+| Seção | v1 | v2 | v3 |
 |---|---|---|---|
 | Abertura (interruptor de vidro) | — | entrou | mantida; a saída passou a cobrir a tela de amarelo |
 | Herói | mostrador amarelo | mostrador + título que sai do desfoque | **linha d'água** |
@@ -137,6 +157,8 @@ Pedido do professor: um documento de requisitos (funcionais, não funcionais, re
 | Como conferir (CA01–CA14) | entrou | igual | igual |
 | Quem faz o quê | entrou | igual | capítulo âmbar; foto que abre |
 | Rodapé | amarelo, blocos pretos | igual | noite, blocos amarelos; links para os requisitos (v3.1) |
+
+Na **v4**, saíram "O que a v0.1 faz", "Regras, acessibilidade e limites", "Como conferir" e "Quem faz o quê"; entrou "Perguntas frequentes"; "A regra dos 60 minutos" virou "Vai dar tempo?", e o rodapé passou a mostrar as fontes oficiais no lugar dos links de requisitos.
 
 ## Números de cada versão
 
