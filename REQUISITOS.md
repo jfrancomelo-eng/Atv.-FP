@@ -239,7 +239,7 @@ E abrir `http://localhost:8000`. Para pular a abertura, use `http://localhost:80
 | Confirmar em campo a lista de paradas. | RN03 | Berto (T07) |
 | Decidir o horário do boletim: o das 6h30 sai depois do prazo útil das 6h00 (o painel ao vivo e o CA12 mostram isso). Antecipar para 5h45 e 15h45, ou criar o boletim das 20h da véspera. | RN08 · RF05 | Squad |
 | Ouvir o boletim com leitor de tela no celular. | AC01 | Rafael (T09) |
-| Conferir o CA20 (copiar e WhatsApp) num celular e o CA22 (reduzir movimento). | RF15 · RNF11 | Squad |
+| Conferir o CA20 (copiar e WhatsApp) num celular e o CA22 (reduzir movimento). | RF15 · RNF11 | Juan (T12) |
 | Criar o canal do WhatsApp e pôr o link em `CANAL_URL`, no começo de [`site.js`](docs/js/site.js). Até lá, o botão "Entrar no canal do WhatsApp" fica escondido e o herói mostra "Ver o painel ao vivo". | RF10 | Squad |
 | Trocar o rodapé do boletim ("Projeto acadêmico da CESAR School, não oficial. Confira sempre a fonte.") por um texto de produto. A troca tem de ser feita junto em `RODAPE` de [`boletim.py`](conde_avisa/boletim.py) e de [`regras.js`](docs/js/regras.js), para o CA15 continuar passando. | RN07 · RNF13 | Squad |
 | Registrar os commits de cada integrante. | — | Todos |

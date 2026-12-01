@@ -34,7 +34,7 @@ Base: Artefatos I, II e III e devolutiva do Artefato II. Os avisos usados nos ex
 |---|---|
 | Projeto e equipe | Conde Avisa, Squad da Lente 7 |
 | Lente | 7 · Última Milha do Trabalho e do Estudo — Av. Conde da Boa Vista, entre o Derby e a Ponte Duarte Coelho, picos 7h–9h e 17h–19h |
-| Integrantes | Juan (coordenação e riscos) · Luiz Barreto (redação e defesa) · Arthur e Rafael (curadoria dos avisos) · Berto e Heitor (campo) · Breno (dados e análise) |
+| Integrantes | Juan (coordenação, riscos e testes) · Luiz Barreto (redação, defesa e análise dos dados) · Arthur e Rafael (curadoria dos avisos) · Berto (campo) |
 | Turma e docente | AdmTech, José Adeilmo Nunes Barbosa Junior |
 | Versão e data | Planejamento da v0.1, 16/11/2026 |
 | Repositório | https://github.com/jfrancomelo-eng/Atv.-FP (acesso de leitura liberado ao docente) |
@@ -144,7 +144,7 @@ O passageiro recebe o boletim no celular, inclusive com leitor de tela, e o plan
 | AC03 | Horários aparecem como "16h30" e datas como DD/MM/AAAA. Cada sigla de órgão vem explicada ("CTTU, trânsito do Recife"). | Conferir o campo Fonte no boletim. |
 | AC04 | "O quê" tem no máximo 100 caracteres, para uma leitura curta (cerca de 20 s por aviso) e em linguagem simples. | CA05. |
 | AC05 | O programa usa opções numeradas e só o teclado, sem depender de cor. Quando a opção é inválida, a pergunta se repete sem apagar o que já foi digitado. | Percorrer o menu sem mouse e errar uma opção de propósito. |
-| AC06 | *(Fora do programa, conferido em campo.)* O cartaz de mão tem letra grande e alto contraste, e traz o link escrito ao lado do QR code. A abordagem falada atende quem não lê o cartaz ou não tem smartphone. | Checklist de campo de Berto e Heitor. |
+| AC06 | *(Fora do programa, conferido em campo.)* O cartaz de mão tem letra grande e alto contraste, e traz o link escrito ao lado do QR code. A abordagem falada atende quem não lê o cartaz ou não tem smartphone. | Checklist de campo de Berto. |
 
 ## 7. Critérios de aceitação
 
@@ -191,7 +191,7 @@ Aviso-base dos exemplos *(fictício)*: desvio da CTTU na Rua do Hospício, linha
 2. O segundo plantonista abre a lista de pendentes e faz a dupla checagem (RF03).
 3. O plantonista gera o boletim das 6h30 ou das 16h30 e o confere (RF05).
 4. Ele copia o texto para o canal Conde Avisa e marca como publicado (RF06).
-5. No fim da semana, Breno abre o relatório de antecedência (RF07, RF08) para a decisão Kill / Pivot / Scale do Artefato III.
+5. No fim da semana, Luiz Barreto abre o relatório de antecedência (RF07, RF08) para a decisão Kill / Pivot / Scale do Artefato III.
 
 **Condição de sucesso do recorte:** percorrer esse fluxo com avisos válidos e obter boletim e relatório coerentes com as regras. Não é preciso construir um sistema completo.
 
@@ -244,15 +244,15 @@ A pessoa responsável responde pela tarefa, mas não precisa fazê-la sozinha. A
 | T01 | Visão geral, usuário, problema e recorte (seções 1 e 2). | Luiz Barreto | Juan | 16/11 |
 | T02 | RF01–RF04 e RN01–RN06 (registro e checagem). | Arthur | Rafael | 16/11 |
 | T03 | RF05–RF06, RN07 e critérios de acessibilidade (boletim). | Rafael | Berto | 16/11 |
-| T04 | RF07–RF09 e RN08–RN11 (antecedência, relatório e dados). | Breno | Juan | 16/11 |
-| T05 | Critérios de aceitação CA01–CA14, com os cálculos conferidos à mão. | Heitor | Breno | 16/11 |
+| T04 | RF07–RF09 e RN08–RN11 (antecedência, relatório e dados). | Luiz Barreto | Juan | 16/11 |
+| T05 | Critérios de aceitação CA01–CA14, com os cálculos conferidos à mão. | Juan | Arthur | 16/11 |
 | T06 | Repositório, acesso do docente, RNF e backlog. | Juan | Luiz Barreto | 16/11 |
-| T07 | Confirmar em campo a lista de paradas e as páginas das quatro fontes. | Berto e Heitor | Arthur | 20/11 |
+| T07 | Confirmar em campo a lista de paradas e as páginas das quatro fontes. | Berto | Arthur | 20/11 |
 | T08 | Revisar e assumir `regras.py`: registro e checagem (RF01–RF03). | Arthur | Rafael | 23/11 |
 | T09 | Revisar e assumir `boletim.py`: boletim e publicação (RF05–RF06), testado com leitor de tela (AC01). | Rafael | Berto | 23/11 |
-| T10 | Revisar e assumir antecedência e relatório (RF07–RF08). | Breno | Heitor | 23/11 |
+| T10 | Revisar e assumir antecedência e relatório (RF07–RF08). | Luiz Barreto | Juan | 23/11 |
 | T11 | Revisar e assumir `main.py` e `dados.py`: menu e CSV (RF04, RF09). | Juan | Luiz Barreto | 23/11 |
-| T12 | Manter os testes CA01–CA14 e registrar os resultados observados. | Heitor | Breno | 23/11 |
+| T12 | Manter os testes CA01–CA14 e registrar os resultados observados. | Juan | Rafael | 23/11 |
 
 As tarefas com previsão para 23/11 formam o plano de implementação da v0.1.
 
@@ -271,13 +271,11 @@ Cada integrante diz o que escreveu ou revisou, cita os IDs e explica como confer
 
 | Integrante (GitHub) | Contribuição | Como conferiu | Commit |
 |---|---|---|---|
-| Juan `@jfrancomelo-eng` | T06 e T11: repositório, RNF, backlog, menu e CSV. | Abriu o CSV no Excel e conferiu o acesso do docente. | https://github.com/jfrancomelo-eng/Atv.-FP/commit/511d407 |
-| Luiz Barreto `@____` | T01: visão geral, usuário, recorte e história de usuário. | Conferiu se o recorte segue a devolutiva (foco informacional). | |
+| Juan `@jfrancomelo-eng` | T05, T06, T11 e T12: critérios de aceitação, testes, repositório, RNF, backlog, menu e CSV. | Abriu o CSV no Excel, conferiu o acesso do docente e recalculou CA10–CA12 à mão. | https://github.com/jfrancomelo-eng/Atv.-FP/commit/511d407 |
+| Luiz Barreto `@____` | T01, T04 e T10: visão geral, usuário, recorte, história de usuário, antecedência, relatório e RN08–RN10. | Conferiu se o recorte segue a devolutiva (foco informacional) e comparou os limites da RN08–RN10 com o Artefato III, Pilar 3 e Pilar 4. | |
 | Arthur `@____` | T02 e T08: RF01–RF04 e RN01–RN06. | Testou fonte, parada e checagem inválidas (CA02, CA03, CA07). | |
 | Rafael `@____` | T03 e T09: boletim, RN07 e AC01–AC05. | Ouviu o boletim com leitor de tela no celular. | |
 | Berto `@____` | T07: paradas e fontes em campo; AC06. | Percorreu o trecho e comparou com a lista da RN03. | |
-| Heitor `@____` | T05 e T12: critérios de aceitação. | Recalculou CA10–CA12 à mão. | |
-| Breno `@____` | T04 e T10: antecedência, relatório, RN08–RN10. | Comparou os limites com o Artefato III, Pilar 3 e Pilar 4. | |
 
 Se duas pessoas usarem o mesmo commit, registrem a coautoria e o papel de cada uma.
 
